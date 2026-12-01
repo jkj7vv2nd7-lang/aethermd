@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121316'/%3E%3Cpath d='M32 10L52 50H42L32 28L22 50H12L32 10Z' fill='%233b82f6'/%3E%3Cpath d='M32 28L36 42L32 48L28 42Z' fill='%23fef3c7'/%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AetherMD — 次世代Markdownワークスペース</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.3/dist/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #f7f5f0;
+      --bg-surface: #fdfcf9;
+      --bg-elevated: #ffffff;
+      --bg-muted: #edeae2;
+      --bg-hover: #e5e1d7;
+      --text-primary: #1f1e1b;
+      --text-secondary: #5c5952;
+      --text-muted: #8a867e;
+      --border-subtle: #e3dfd5;
+      --border-strong: #cdc7ba;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --accent-text: #1d4ed8;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.14);
+      --font-sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Noto Serif JP', Georgia, serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    html[data-theme="obsidian"] {
+      --bg-app: #121316;
+      --bg-surface: #18191d;
+      --bg-elevated: #202227;
+      --bg-muted: #26282f;
+      --bg-hover: #2f323b;
+      --text-primary: #eceef2;
+      --text-secondary: #a8adb8;
+      --text-muted: #737885;
+      --border-subtle: #2b2d35;
+      --border-strong: #3c3f4a;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-text: #93c5fd;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    html[data-theme="light"] {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #ffffff;
+      --bg-muted: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --accent-text: #0369a1;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background: var(--bg-app); color: var(--text-primary);
+      font-family: var(--font-sans); font-size: 14px; line-height: 1.6;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button {
+      background: none; border: none; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border-radius: var(--radius-sm); transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 1px;
+    }
+
+    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+
+    /* Top Bar */
+    .topbar {
+      height: 46px; min-height: 46px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; gap: 8px;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+      z-index: 20;
+    }
+    .topbar-left, .topbar-center, .topbar-right { display: flex; align-items: center; gap: 6px; }
+    .topbar-left { min-width: 0; flex: 1; }
+    .topbar-right { flex: 1; justify-content: flex-end; }
+    .brand-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-weight: 700; font-size: 13px; letter-spacing: -0.02em;
+      padding: 4px 8px; border-radius: var(--radius-sm);
+      color: var(--text-primary); white-space: nowrap;
+    }
+    .brand-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .doc-title-input {
+      background: transparent; border: 1px solid transparent;
+      font-weight: 600; font-size: 13.5px; padding: 4px 8px;
+      border-radius: var(--radius-sm); min-width: 110px; max-width: 220px;
+      text-overflow: ellipsis;
+    }
+    .doc-title-input:hover { border-color: var(--border-subtle); }
+    .doc-title-input:focus { background: var(--bg-elevated); border-color: var(--accent); }
+
+    .icon-btn {
+      padding: 6px 8px; font-size: 12.5px; color: var(--text-secondary);
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .icon-btn:hover { background: var(--bg-muted); color: var(--text-primary); }
+    .icon-btn.active {
+      background: var(--accent-soft); color: var(--accent-text);
+      border-color: rgba(37, 99, 235, 0.25); font-weight: 500;
+    }
+
+    .mode-switcher {
+      display: inline-flex; background: var(--bg-muted); padding: 3px;
+      border-radius: 8px; gap: 2px; border: 1px solid var(--border-subtle);
+    }
+    .mode-pill {
+      padding: 4px 10px; font-size: 12px; font-weight: 500;
+      color: var(--text-secondary); border-radius: 6px;
+    }
+    .mode-pill:hover { color: var(--text-primary); }
+    .mode-pill.active {
+      background: var(--bg-elevated); color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kbd-hint {
+      font-family: var(--font-mono); font-size: 10.5px;
+      padding: 1px 5px; border-radius: 4px;
+      background: var(--bg-muted); border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+
+    /* Main Workspace */
+    .workspace { flex: 1; display: flex; min-height: 0; position: relative; }
+
+    /* Sidebars */
+    .sidebar {
+      width: 256px; min-width: 256px; background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; min-height: 0;
+      transition: width 0.2s, min-width 0.2s, opacity 0.2s;
+    }
+    .sidebar.right {
+      width: 300px; min-width: 300px;
+      border-right: none; border-left: 1px solid var(--border-subtle);
+    }
+    .sidebar.collapsed {
+      width: 0 !important; min-width: 0 !important; overflow: hidden;
+      border: none; opacity: 0; pointer-events: none;
+    }
+
+    .sidebar-tabs {
+      display: flex; padding: 8px 8px 0; gap: 2px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .sidebar-tab {
+      flex: 1; padding: 7px 4px; font-size: 11.5px; font-weight: 500;
+      color: var(--text-muted); border-bottom: 2px solid transparent;
+      border-radius: 6px 6px 0 0; white-space: nowrap;
+    }
+    .sidebar-tab:hover { color: var(--text-primary); }
+    .sidebar-tab.active { color: var(--accent-text); border-bottom-color: var(--accent); }
+
+    .sidebar-body { flex: 1; overflow-y: auto; padding: 10px; }
+
+    .file-actions-row { display: flex; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+    .primary-sm-btn {
+      flex: 1; padding: 6px 10px; font-size: 12px; font-weight: 500;
+      background: var(--accent); color: #fff; border-radius: var(--radius-sm);
+    }
+    .primary-sm-btn:hover { filter: brightness(1.08); }
+    .secondary-sm-btn {
+      padding: 6px 9px; font-size: 12px; background: var(--bg-muted);
+      color: var(--text-primary); border: 1px solid var(--border-subtle);
+    }
+    .secondary-sm-btn:hover { background: var(--bg-hover); }
+    .secondary-sm-btn.active { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+
+    .mount-badge {
+      font-size: 11px; padding: 5px 8px; border-radius: var(--radius-sm);
+      background: var(--accent-soft); color: var(--accent-text);
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .file-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 9px; border-radius: var(--radius-sm); cursor: pointer;
+      margin-bottom: 2px; gap: 6px; font-size: 13px; color: var(--text-secondary);
+    }
+    .file-item:hover { background: var(--bg-muted); color: var(--text-primary); }
+    .file-item.active { background: var(--accent-soft); color: var(--accent-text); font-weight: 500; }
+    .file-item-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .file-del-btn { opacity: 0; padding: 2px 5px; font-size: 11px; color: var(--text-muted); }
+    .file-item:hover .file-del-btn { opacity: 1; }
+    .file-del-btn:hover { color: var(--danger); background: rgba(220,38,38,0.1); }
+
+    .outline-item {
+      padding: 5px 8px; border-radius: var(--radius-sm); cursor: pointer;
+      font-size: 12.5px; color: var(--text-secondary); display: block;
+      width: 100%; text-align: left; justify-content: flex-start;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .outline-item:hover { background: var(--bg-muted); color: var(--text-primary); }
+    .outline-item.h2 { padding-left: 18px; font-size: 12px; }
+    .outline-item.h3 { padding-left: 30px; font-size: 11.5px; color: var(--text-muted); }
+
+    /* Center Stage */
+    .center-stage {
+      flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+      background: var(--bg-app); position: relative;
+    }
+
+    .write-split { flex: 1; display: flex; min-height: 0; }
+    .editor-pane {
+      flex: 1; display: flex; flex-direction: column; min-width: 0;
+      border-right: 1px solid var(--border-subtle); background: var(--bg-surface);
+      position: relative;
+    }
+    .editor-toolbar {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 3px; padding: 5px 10px;
+      border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface);
+    }
+    .tb-btn {
+      padding: 3px 6px; font-size: 11.5px; color: var(--text-secondary);
+      border-radius: 5px; white-space: nowrap;
+    }
+    .tb-btn:hover { background: var(--bg-muted); color: var(--text-primary); }
+    .tb-sep { width: 1px; height: 15px; background: var(--border-subtle); margin: 0 2px; }
+
+    .md-textarea {
+      flex: 1; width: 100%; border: none; resize: none;
+      padding: 22px 26px; background: transparent; color: var(--text-primary);
+      font-family: var(--font-mono); font-size: 13.5px; line-height: 1.75;
+      outline: none; overflow-y: auto;
+    }
+
+    /* Slash Command Popup */
+    .slash-menu {
+      position: absolute; left: 26px; bottom: 16px; width: 280px;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+      padding: 6px; z-index: 35; display: none;
+    }
+    .slash-menu.open { display: block; }
+    .slash-item {
+      width: 100%; text-align: left; justify-content: space-between;
+      padding: 7px 10px; font-size: 12.5px; border-radius: var(--radius-sm);
+    }
+    .slash-item:hover, .slash-item.active { background: var(--accent-soft); color: var(--accent-text); }
+
+    .preview-pane {
+      flex: 1; overflow-y: auto; padding: 28px 36px;
+      background: var(--bg-elevated); min-width: 0;
+    }
+    .preview-pane.vertical-mode {
+      writing-mode: vertical-rl; text-orientation: mixed;
+      overflow-x: auto; overflow-y: hidden;
+      font-family: var(--font-serif); line-height: 2.0; padding: 36px 40px;
+    }
+    .preview-inner { max-width: 72ch; margin: 0 auto; }
+    .preview-pane.vertical-mode .preview-inner { max-width: none; height: 100%; margin: 0; }
+
+    /* Markdown Typography */
+    .md-render h1 {
+      font-size: 1.85em; font-weight: 700; letter-spacing: -0.02em;
+      margin: 0.2em 0 0.7em; line-height: 1.3;
+      border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.35em;
+    }
+    .md-render h2 { font-size: 1.35em; font-weight: 600; margin: 1.5em 0 0.6em; line-height: 1.35; }
+    .md-render h3 { font-size: 1.12em; font-weight: 600; margin: 1.2em 0 0.45em; }
+    .md-render p { margin: 0.75em 0; }
+    .md-render blockquote {
+      margin: 1em 0; padding: 0.6em 1em;
+      border-left: 3px solid var(--accent); background: var(--bg-muted);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0; color: var(--text-secondary);
+    }
+    .md-render code {
+      font-family: var(--font-mono); font-size: 0.88em;
+      background: var(--bg-muted); padding: 2px 5px; border-radius: 4px;
+    }
+    .md-render pre {
+      background: var(--bg-app); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 12px 16px; overflow-x: auto;
+      position: relative; margin: 1em 0;
+    }
+    .md-render pre code { background: none; padding: 0; font-size: 12.5px; line-height: 1.6; }
+
+    /* Japanese Textbook Math & Chemistry Formula Block */
+    .textbook-math-block {
+      margin: 1.15em 0; padding: 14px 18px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--text-secondary);
+      border-radius: var(--radius-sm);
+      overflow-x: auto; text-align: center;
+      font-family: var(--font-serif);
+    }
+    .textbook-math-block .katex { font-size: 1.22em; }
+    .katex { font-size: 1.08em; }
+
+    .mermaid-box {
+      margin: 1.1em 0; padding: 14px; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+    .mermaid-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--text-muted); margin-bottom: 8px;
+      font-family: var(--font-mono);
+    }
+
+    .md-render table { width: 100%; border-collapse: collapse; margin: 1.1em 0; font-size: 13px; }
+    .md-render th, .md-render td { border: 1px solid var(--border-subtle); padding: 8px 11px; text-align: left; }
+    .md-render th { background: var(--bg-muted); font-weight: 600; }
+    .calc-cell { color: var(--accent-text); font-weight: 600; font-family: var(--font-mono); background: var(--accent-soft); }
+    .md-render ul, .md-render ol { padding-left: 1.5em; margin: 0.6em 0; }
+    .md-render li { margin: 0.3em 0; }
+    .task-checkbox { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; vertical-align: middle; margin-right: 6px; }
+    .wikilink {
+      color: var(--accent-text); background: var(--accent-soft);
+      padding: 1px 6px; border-radius: 4px; text-decoration: none;
+      font-weight: 500; cursor: pointer;
+    }
+    .wikilink:hover { text-decoration: underline; }
+    .tag-pill {
+      color: var(--warning); background: rgba(217, 119, 6, 0.12);
+      padding: 1px 6px; border-radius: 99px; font-size: 0.88em; font-weight: 500;
+    }
+    .glossary-term {
+      border-bottom: 1.5px dashed var(--accent); cursor: help;
+      background: var(--accent-soft); padding: 0 2px; border-radius: 3px;
+    }
+    ruby rt { font-size: 0.62em; color: var(--text-secondary); }
+
+    /* Ghost Drafts */
+    .ghost-wrapper {
+      position: relative; border: 1px dashed var(--accent);
+      border-radius: var(--radius-md); padding: 10px 14px; margin: 1em 0;
+      background: var(--accent-soft);
+    }
+    .ghost-header {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11.5px; color: var(--accent-text); margin-bottom: 6px; font-weight: 600;
+    }
+    .ghost-switch-btn {
+      padding: 3px 9px; font-size: 11px; border-radius: 99px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+    .ghost-switch-btn:hover { border-color: var(--accent); color: var(--accent-text); }
+
+    /* Executable JS Block */
+    .run-code-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px; font-size: 11px; color: var(--text-muted);
+      font-family: var(--font-mono); gap: 6px;
+    }
+    .run-btn { padding: 3px 10px; font-size: 11.5px; font-weight: 600; background: var(--success); color: #fff; border-radius: 5px; }
+    .run-output {
+      margin-top: 8px; padding: 8px 12px; border-radius: 6px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono); font-size: 12px; color: var(--text-primary); white-space: pre-wrap;
+    }
+
+    /* Transclusion Embed */
+    .transclusion-box {
+      border: 1px solid var(--border-strong); border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md); padding: 12px 16px; margin: 1em 0;
+      background: var(--bg-surface);
+    }
+    .transclusion-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px;
+    }
+    .transclusion-editor {
+      width: 100%; min-height: 120px; margin-top: 8px; padding: 10px;
+      font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6;
+      background: var(--bg-elevated); border: 1px solid var(--accent);
+      border-radius: var(--radius-sm); resize: vertical;
+    }
+
+    /* Outline View */
+    .outline-view, .board-view { flex: 1; overflow: auto; padding: 28px 36px; }
+    .outline-card {
+      max-width: 780px; margin: 0 auto 14px; background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+      padding: 14px 18px; box-shadow: var(--shadow-sm);
+    }
+    .outline-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .outline-card-title { font-weight: 600; font-size: 15px; }
+    .outline-card-body {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-subtle);
+      font-size: 13.5px; color: var(--text-secondary);
+    }
+
+    /* Board View */
+    .board-columns { display: flex; gap: 16px; align-items: flex-start; min-height: 100%; }
+    .board-col {
+      width: 290px; min-width: 290px; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .board-col-title { font-weight: 600; font-size: 13.5px; padding: 2px 4px; display: flex; justify-content: space-between; align-items: center; }
+    .board-card {
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 10px; font-size: 13px;
+      box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 8px;
+    }
+    .board-card-actions { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-muted); }
+
+    /* Spatial Canvas View */
+    .canvas-view {
+      flex: 1; position: relative; overflow: hidden;
+      background-color: var(--bg-app);
+      background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+      background-size: 22px 22px; cursor: grab;
+    }
+    .canvas-view:active { cursor: grabbing; }
+    .canvas-stage { position: absolute; top: 0; left: 0; width: 3200px; height: 2200px; transform-origin: 0 0; }
+    .canvas-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .canvas-node {
+      position: absolute; width: 250px; background: var(--bg-elevated);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+      padding: 12px 14px; box-shadow: var(--shadow-md); cursor: move; user-select: none;
+    }
+    .canvas-node:hover { border-color: var(--accent); }
+    .canvas-node.link-selected { border: 2px solid var(--success); box-shadow: 0 0 0 4px rgba(22,163,74,0.18); }
+    .canvas-node-title { font-weight: 600; font-size: 13.5px; margin-bottom: 6px; }
+    .canvas-node-snippet {
+      font-size: 12px; color: var(--text-secondary);
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .canvas-controls {
+      position: absolute; bottom: 16px; right: 16px; display: flex; gap: 6px; flex-wrap: wrap;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      padding: 6px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); z-index: 5;
+    }
+
+    /* Right Margin Cards */
+    .margin-card {
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 12px; margin-bottom: 12px; font-size: 12.5px;
+    }
+    .margin-card-title {
+      font-weight: 600; font-size: 12px; color: var(--text-secondary);
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* Bottom Status Bar */
+    .statusbar {
+      height: 30px; min-height: 30px; background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; font-size: 11.5px; color: var(--text-secondary); gap: 12px;
+    }
+    .status-group { display: flex; align-items: center; gap: 10px; }
+    .zoom-slider-wrap { display: flex; align-items: center; gap: 8px; }
+    .zoom-slider-wrap input[type="range"] { width: 110px; accent-color: var(--accent); cursor: pointer; }
+
+    /* Modals & Omni-Bar */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(3px); z-index: 50;
+      display: none; align-items: flex-start; justify-content: center; padding-top: 10vh;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 92%; max-width: 580px; background: var(--bg-elevated);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg); overflow: hidden;
+    }
+    .omni-input {
+      width: 100%; padding: 14px 18px; border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      background: transparent; font-size: 15px; outline: none;
+    }
+    .omni-list { max-height: 340px; overflow-y: auto; padding: 8px; }
+    .omni-item {
+      width: 100%; text-align: left; justify-content: space-between;
+      padding: 9px 12px; border-radius: var(--radius-sm); font-size: 13px;
+    }
+    .omni-item:hover, .omni-item.selected { background: var(--accent-soft); color: var(--accent-text); }
+
+    /* Slide Presentation Overlay */
+    .slides-overlay { position: fixed; inset: 0; background: var(--bg-app); z-index: 60; display: none; flex-direction: column; }
+    .slides-overlay.open { display: flex; }
+    .slide-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; }
+    .slide-card {
+      width: 100%; max-width: 900px; min-height: 460px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); padding: 48px 56px;
+      box-shadow: var(--shadow-lg); font-size: 18px;
+    }
+
+    /* Toast */
+    .toast-container { position: fixed; bottom: 42px; right: 18px; z-index: 80; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+    .toast {
+      background: var(--text-primary); color: var(--bg-elevated);
+      padding: 8px 14px; border-radius: var(--radius-sm);
+      font-size: 12.5px; box-shadow: var(--shadow-md); animation: fadeUp 0.2s ease;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Zen Mode */
+    body.zen-mode .topbar, body.zen-mode .sidebar, body.zen-mode .statusbar, body.zen-mode .editor-toolbar { display: none !important; }
+    body.zen-mode .zen-exit-btn { display: inline-flex !important; }
+    .zen-exit-btn {
+      display: none; position: fixed; top: 12px; right: 16px; z-index: 40;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      padding: 6px 12px; font-size: 12px; box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { position: absolute; top: 0; bottom: 0; z-index: 30; box-shadow: var(--shadow-lg); }
+      .sidebar.right { right: 0; }
+      .write-split { flex-direction: column; }
+      .editor-pane { border-right: none; border-bottom: 1px solid var(--border-subtle); min-height: 42%; }
+      .topbar-center { display: none; }
+    }
+
+    @media print {
+      .topbar, .sidebar, .statusbar, .editor-pane, .zen-exit-btn, .toast-container { display: none !important; }
+      .preview-pane { padding: 0; overflow: visible; background: #fff; color: #000; }
+      .app-shell, .workspace, .center-stage { height: auto; overflow: visible; }
+    }
+
+    .frontmatter-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
+      padding: 8px 12px; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+      font-size: 12px;
+    }
+    .fm-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--bg-muted); padding: 2px 8px; border-radius: 99px;
+    }
+    .fm-key { color: var(--text-muted); font-weight: 600; }
+    .flashcard-box {
+      min-height: 180px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 24px; border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); background: var(--bg-surface);
+      cursor: pointer; margin: 12px 0; font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="toggleLeftBtn" class="icon-btn" title="左サイドバー切替">☰</button>
+        <div class="brand-badge"><svg width="18" height="18" viewBox="0 0 64 64" style="border-radius:4px;flex-shrink:0;"><rect width="64" height="64" rx="14" fill="#121316"/><path d="M32 10L52 50H42L32 28L22 50H12L32 10Z" fill="#3b82f6"/><path d="M32 28L36 42L32 48L28 42Z" fill="#fef3c7"/></svg>AetherMD</div>
+        <input id="docTitleInput" class="doc-title-input" type="text" value="" aria-label="ドキュメントタイトル" />
+      </div>
+
+      <div class="topbar-center">
+        <div class="mode-switcher" role="tablist" aria-label="表示モード">
+          <button class="mode-pill active" data-view="write">Write</button>
+          <button class="mode-pill" data-view="outline">Outline</button>
+          <button class="mode-pill" data-view="board">Board</button>
+          <button class="mode-pill" data-view="canvas">Canvas</button>
+          <button class="mode-pill" data-view="graph">Graph</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="virtualSpacingBtn" class="icon-btn active" title="ファイルを汚さず和欧間スペース・ルビを最適化">組版ON</button>
+        <button id="verticalBtn" class="icon-btn" title="縦書きモード切替">縦書き</button>
+        <button id="themeBtn" class="icon-btn" title="テーマ切替 (Paper / Obsidian / Light)">Paper</button>
+        <button id="zenBtn" class="icon-btn" title="Zen集中モード (Ctrl+\)">Zen</button>
+        <button id="flashcardBtn" class="icon-btn" title="Q::A 暗記カード (Spaced Repetition)">🎓 暗記</button>
+        <button id="lockNoteBtn" class="icon-btn" title="AES-GCM ローカル暗号化">🔒</button>
+        <button id="searchBtn" class="icon-btn" title="横断検索・置換 (Ctrl+Shift+F)">🔍</button>
+        <button id="omniBtn" class="icon-btn" title="Omni-Bar (Ctrl+K)">⌘K</button>
+        <button id="exportBtn" class="icon-btn" title="書出・スライド・PDF">書出</button>
+        <button id="toggleRightBtn" class="icon-btn active" title="右余白インテリジェンス">余白AI</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside id="leftSidebar" class="sidebar">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-ltab="files">ファイル</button>
+          <button class="sidebar-tab" data-ltab="outline">目次</button>
+          <button class="sidebar-tab" data-ltab="tags">タグ</button>
+        </div>
+        <div id="leftSidebarBody" class="sidebar-body"></div>
+      </aside>
+
+      <main id="centerStage" class="center-stage">
+        <div id="viewWrite" class="write-split">
+          <section id="editorPane" class="editor-pane">
+            <div class="editor-toolbar">
+              <button class="tb-btn" data-insert="**太字**" title="太字"><b>B</b></button>
+              <button class="tb-btn" data-insert="*斜体*" title="斜体"><i>I</i></button>
+              <button class="tb-btn" data-insert="## 見出し" title="見出し">H2</button>
+              <button class="tb-btn" data-insert="- [ ] タスク" title="タスク">☑</button>
+              <button class="tb-btn" data-insert="｜漢字《かんじ》" title="ルビ挿入">ルビ</button>
+              <span class="tb-sep"></span>
+              <button class="tb-btn" data-insert="$$\frac{a}{b}$$" title="分数 (教科書書体)">分数</button>
+              <button class="tb-btn" data-insert="$$\sqrt{x^2 + y^2}$$" title="平方根 √">√</button>
+              <button class="tb-btn" data-insert="$$\sum_{k=1}^{n} k$$" title="総和 Σ">Σ</button>
+              <button class="tb-btn" data-insert="$$\iint_D f(x,y)\,dx\,dy$$" title="重積分 ∬">∬</button>
+              <button class="tb-btn" data-insert="$$\ce{2H2 + O2 -> 2H2O}$$" title="化学反応式">化学式</button>
+              <span class="tb-sep"></span>
+              <button id="insertGhostBtn" class="tb-btn" title="段落インライン分岐 (Ghost Draft)">分岐案+</button>
+              <button id="insertCalcBtn" class="tb-btn" title="計算可能な表を挿入">計算表+</button>
+              <button id="insertMermaidBtn" class="tb-btn" title="Mermaid図解を挿入">図解+</button>
+              <button id="splitToggleBtn" class="tb-btn" title="エディタ/プレビュー表示切替">分割切替</button>
+            </div>
+            <textarea id="mdEditor" class="md-textarea" spellcheck="false" placeholder="ここにMarkdownを入力... (行頭で / を押すとスラッシュコマンド)"></textarea>
+            <div id="slashMenu" class="slash-menu"></div>
+          </section>
+          <section id="previewPane" class="preview-pane">
+            <div id="previewContent" class="preview-inner md-render"></div>
+          </section>
+        </div>
+
+        <div id="viewOutline" class="outline-view" style="display:none;"></div>
+        <div id="viewBoard" class="board-view" style="display:none;"></div>
+
+        <div id="viewGraph" class="canvas-view" style="display:none; cursor:pointer;"><canvas id="graphCanvas" style="width:100%;height:100%;display:block;"></canvas></div>
+
+        <div id="viewCanvas" class="canvas-view" style="display:none;">
+          <div id="canvasStage" class="canvas-stage">
+            <svg id="canvasSvg" class="canvas-svg"></svg>
+            <div id="canvasNodes"></div>
+          </div>
+          <div class="canvas-controls">
+            <button id="canvasAddCardBtn" class="primary-sm-btn" style="flex:none;">+ カード</button>
+            <button id="canvasLinkModeBtn" class="secondary-sm-btn">🔗 接続</button>
+            <button id="canvasExportJsonBtn" class="secondary-sm-btn" title="JSON Canvas形式で書き出し">.canvas出力</button>
+            <button id="canvasResetBtn" class="secondary-sm-btn">視点リセット</button>
+            <button id="canvasZoomInBtn" class="secondary-sm-btn">＋</button>
+            <button id="canvasZoomOutBtn" class="secondary-sm-btn">－</button>
+          </div>
+        </div>
+      </main>
+
+      <aside id="rightSidebar" class="sidebar right">
+        <div class="sidebar-tabs">
+          <button class="sidebar-tab active" data-rtab="ai">余白AI</button>
+          <button class="sidebar-tab" data-rtab="pin">ピン留め</button>
+          <button class="sidebar-tab" data-rtab="links">リンク</button>
+          <button class="sidebar-tab" data-rtab="audio">朗読</button>
+        </div>
+        <div id="rightSidebarBody" class="sidebar-body"></div>
+      </aside>
+    </div>
+
+    <footer class="statusbar">
+      <div class="status-group">
+        <span id="statCounts">0 文字 · 読了 1分</span>
+        <span id="statSaved" style="color: var(--success);">● 自動保存済み</span>
+      </div>
+      <div class="status-group zoom-slider-wrap">
+        <label for="semanticZoomSlider" title="閲覧解像度を連続調整">解像度:</label>
+        <input id="semanticZoomSlider" type="range" min="1" max="4" step="1" value="3" />
+        <span id="semanticZoomLabel" style="min-width: 82px; font-weight:500;">全文表示</span>
+      </div>
+      <div class="status-group">
+        <button id="pomoBtn" class="icon-btn" style="padding:2px 8px; font-size:11.5px;" title="クリックで25分集中ポモドーロタイマー開始/停止">🍅 <span id="pomoTimer">25:00</span></button>
+        <button id="timeTravelBtn" class="icon-btn" style="padding:2px 8px; font-size:11.5px;">⏱ タイムトラベル (<span id="historyCount">1</span>)</button>
+      </div>
+    </footer>
+  </div>
+
+  <button id="zenExitBtn" class="zen-exit-btn">Zenモード終了 (Esc)</button>
+
+  <div id="omniModal" class="modal-backdrop">
+    <div class="modal-box">
+      <input id="omniInput" class="omni-input" type="text" placeholder="ファイル検索、モード切替、または指示 (例: 未完了タスク抽出 / スライド化)..." />
+      <div id="omniList" class="omni-list"></div>
+    </div>
+  </div>
+
+  <div id="historyModal" class="modal-backdrop">
+    <div class="modal-box" style="padding: 20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong>⏱ 思考のタイムトラベル・スクラブ</strong>
+        <button id="closeHistoryBtn" class="icon-btn">✕</button>
+      </div>
+      <input id="historyScrubSlider" type="range" min="0" max="0" value="0" style="width:100%; accent-color:var(--accent);" />
+      <div id="historyMeta" style="font-size:12px; color:var(--text-secondary); margin:8px 0;"></div>
+      <pre id="historyPreview" style="max-height:240px; overflow:auto; background:var(--bg-app); padding:12px; border-radius:8px; font-size:12px; border:1px solid var(--border-subtle);"></pre>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button id="restoreHistoryBtn" class="primary-sm-btn" style="flex:none; padding:7px 14px;">この時点を復元</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="canvasEditModal" class="modal-backdrop">
+    <div class="modal-box" style="padding: 20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>🎨 Canvas カード編集</strong>
+        <button id="closeCanvasEditBtn" class="icon-btn">✕</button>
+      </div>
+      <input id="canvasEditTitle" type="text" style="width:100%; padding:8px 10px; margin-bottom:10px; border:1px solid var(--border-subtle); border-radius:6px; background:var(--bg-surface);" placeholder="見出しタイトル" />
+      <textarea id="canvasEditBody" style="width:100%; min-height:140px; padding:10px; border:1px solid var(--border-subtle); border-radius:6px; background:var(--bg-surface); font-family:var(--font-mono); font-size:12.5px;" placeholder="カード本文（Markdown）"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button id="saveCanvasEditBtn" class="primary-sm-btn" style="flex:none; padding:7px 14px;">保存して反映</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="exportModal" class="modal-backdrop">
+    <div class="modal-box" style="padding: 20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <strong>多形態トランスパイラ＆書き出し</strong>
+        <button id="closeExportBtn" class="icon-btn">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <button id="dlMdBtn" class="secondary-sm-btn" style="padding:12px; justify-content:flex-start;">📄 標準 .md ダウンロード</button>
+        <button id="dlHtmlBtn" class="secondary-sm-btn" style="padding:12px; justify-content:flex-start;">🌐 単体HTML記事として保存</button>
+        <button id="openSlidesBtn" class="secondary-sm-btn" style="padding:12px; justify-content:flex-start;">📽 プレゼンスライド変換</button>
+        <button id="printPdfBtn" class="secondary-sm-btn" style="padding:12px; justify-content:flex-start;">🖨 組版PDF印刷 / 保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="slidesOverlay" class="slides-overlay">
+    <div class="topbar">
+      <div class="topbar-left"><strong>📽 スライドプレビュー</strong><span id="slideCounter" style="margin-left:10px; color:var(--text-secondary); font-size:12px;">1 / 1</span></div>
+      <div class="topbar-right">
+        <button id="prevSlideBtn" class="secondary-sm-btn">← 前へ</button>
+        <button id="nextSlideBtn" class="secondary-sm-btn">次へ →</button>
+        <button id="closeSlidesBtn" class="icon-btn">✕ 閉じる</button>
+      </div>
+    </div>
+    <div class="slide-stage">
+      <div id="slideCard" class="slide-card md-render"></div>
+    </div>
+  </div>
+
+  <div id="searchModal" class="modal-backdrop">
+    <div class="modal-box" style="padding: 18px; max-width: 640px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong>🔍 Vault 横断検索＆一括置換</strong>
+        <button id="closeSearchBtn" class="icon-btn">✕</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <input id="vaultSearchInput" type="text" style="flex:1; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:6px; background:var(--bg-surface);" placeholder="検索キーワード..." />
+        <input id="vaultReplaceInput" type="text" style="flex:1; padding:8px 10px; border:1px solid var(--border-subtle); border-radius:6px; background:var(--bg-surface);" placeholder="置換後の文字列..." />
+        <button id="vaultReplaceAllBtn" class="primary-sm-btn" style="flex:none; padding:8px 12px;">一括置換</button>
+      </div>
+      <div id="vaultSearchResults" style="max-height:280px; overflow-y:auto; font-size:12.5px;"></div>
+    </div>
+  </div>
+
+  <div id="flashcardModal" class="modal-backdrop">
+    <div class="modal-box" style="padding: 20px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>🎓 アクティブ・リコール暗記カード (Q :: A)</strong>
+        <button id="closeFlashcardBtn" class="icon-btn">✕</button>
+      </div>
+      <div id="flashcardMeta" style="font-size:12px; color:var(--text-muted); margin-top:4px;"></div>
+      <div id="flashcardBox" class="flashcard-box md-render"></div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button id="fcFlipBtn" class="secondary-sm-btn" style="flex:1;">答えを見る / 裏返す</button>
+        <button id="fcAgainBtn" class="secondary-sm-btn" style="flex:1;">もう一度</button>
+        <button id="fcNextBtn" class="primary-sm-btn" style="flex:1;">覚えた → 次へ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cryptoModal" class="modal-backdrop">
+    <div class="modal-box" style="padding: 20px; max-width: 420px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="cryptoTitle">🔒 AES-GCM ゼロ知識暗号化</strong>
+        <button id="closeCryptoBtn" class="icon-btn">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-secondary); margin-top:0;">サーバー通信ゼロで、このノートをブラウザ標準のAES-GCM(256bit)で暗号化・復号します。</p>
+      <input id="cryptoPassInput" type="password" style="width:100%; padding:9px 12px; border:1px solid var(--border-subtle); border-radius:6px; background:var(--bg-surface); margin-bottom:12px;" placeholder="パスフレーズを入力..." />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="cryptoExecBtn" class="primary-sm-btn" style="flex:none; padding:8px 16px;">実行</button>
+      </div>
+    </div>
+  </div>
+
+  <input id="fileImportInput" type="file" accept=".md,.markdown,.txt" style="display:none;" />
+  <input id="folderFallbackInput" type="file" webkitdirectory directory multiple style="display:none;" />
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    (function() {
+      const STORAGE_KEY = 'aethermd_vault_v1';
+      const SETTINGS_KEY = 'aethermd_settings_v1';
+
+      const DEFAULT_FILES = [
+        {
+          id: 'welcome',
+          title: 'AetherMD 次世代仕様ガイド',
+          updatedAt: Date.now(),
+          content: `# AetherMD 次世代仕様ガイド
+
+｜思考《しこう》をそのままの構造で保存し、読む・書く・つなぐ体験を極めたMarkdownワークスペースです。
+
+## 1. 4次元マルチモーダル体験
+上部のモード切替から、この同じ\`.md\`ファイルを **Write / Outline / Board / Canvas** の4つの形態へ瞬時に変形できます。
+- [x] Write: 和欧混植Virtual Spacingとリアルタイムプレビュー
+- [x] Outline: 見出し構造のツリー編集と並べ替え
+- [ ] Board: H2見出しを列としたカンバン管理
+- [ ] Canvas: 無限空間ホワイトボードへのカード配置
+
+## 2. 日本の教科書スタイル数式・公式・化学式
+分数・平方根・総和・重積分から化学反応式まで、教科書のような美しい数式書体でそのまま記述・閲覧できます。
+
+- 二次方程式の解の公式: $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$
+
+$$\\sum_{k=1}^{n} k^2 = \\frac{1}{6}n(n+1)(2n+1)$$
+
+$$\\iint_D f(x, y)\\,dx\\,dy = \\int_a^b \\left(\\int_{g_1(x)}^{g_2(x)} f(x,y)\\,dy\\right)dx$$
+
+$$\\ce{2H2 + O2 -> 2H2O} \\qquad \\ce{Cu + 4HNO3 -> Cu(NO3)2 + 2NO2 ^ + 2H2O}$$
+
+## 3. Mermaid図解と2ペインピン留め
+右上の「📌 ピン留め」を押すと、図解やコードを右余白に固定したまま本文をスクロールできます。
+
+\`\`\`mermaid
+graph LR
+  A[Local .md] --> B[Reactive AST]
+  B --> C[教科書数式 KaTeX]
+  B --> D[4モードUI]
+\`\`\`
+
+## 4. 段落インライン分岐（Ghost Drafts）
+<!-- ghost:start | active:0 -->
+<!-- ghost:opt | 本アプリはローカルの純粋なMarkdownファイルを唯一の正として動作するため、10年後もデータが失われません。 -->
+<!-- ghost:opt | AetherMDは100%標準CommonMark準拠のローカル設計により、ベンダーロックインを完全に排除しています。 -->
+<!-- ghost:end -->
+
+## 5. リアクティブ計算表＆実行コード
+| 開発フェーズ | 予定工数(h) | 実績工数(h) | ステータス |
+| --- | --- | --- | --- |
+| コアASTエンジン | 40 | 38 | 完了 |
+| 4モードUI実装 | 60 | 52 | 進行中 |
+| 日本語組版・数式 | 25 | 25 | 完了 |
+| 合計 | =SUM(B1:B3) | =SUM(C1:C3) | 平均進捗 =AVG(C1:C3)h |
+
+\`\`\`js:run
+const items = [120, 240, 180, 310];
+const total = items.reduce((a, b) => a + b, 0);
+return "集計結果: " + total + " ポイント (平均 " + (total / items.length) + ")";
+\`\`\`
+
+## 6. 双方向トランスクリュージョン
+埋め込み枠内の「✎ 直接編集」から元ノートを直接書き換えられます：
+
+![[設計メモ：日本語組版ルール]]
+
+> 行頭で \`/\` を入力するとスラッシュコマンドが起動します。 #仕様書 #PKM #Markdown`
+        },
+        {
+          id: 'typography',
+          title: '設計メモ：日本語組版ルール',
+          updatedAt: Date.now() - 3600000,
+          content: `# 設計メモ：日本語組版ルール
+
+日本語とEnglishが混ざる文章では、｜漢字《かんじ》のルビや文字間のアキが読みやすさを大きく左右します。
+
+## Virtual Spacingの原則
+- 元の\`.md\`テキストには半角スペースを強制挿入しない
+- 描画レイヤー上だけで和文と欧文・数字の間に適切な余白を付与する
+- 右上の「縦書き」ボタンで即座に原稿用紙スタイルへ切り替え可能
+
+## 関連タスク
+- [x] 約物・括弧類の連続調整ルール策定
+- [ ] 縦書き時の英数字縦中横オプション追加
+
+関連: [[AetherMD 次世代仕様ガイド]] #日本語組版 #UI設計`
+        },
+        {
+          id: 'ideas',
+          title: 'プロダクト改善アイデア',
+          updatedAt: Date.now() - 7200000,
+          content: `# プロダクト改善アイデア
+
+## リリースに向けた優先課題
+- [ ] Windows EXE版パッケージング（Electron / Tauri）のCI自動化
+- [x] タイムトラベル・スクラブによるキーストローク復元
+- [x] 音声朗読Podcastリーダーのコードブロック自動スキップ
+
+## ユーザーからのフィードバック想定
+「[[AetherMD 次世代仕様ガイド]] の解像度スライダーと教科書数式が研究ノートに最適」という声を想定。 #ロードマップ #アイデア`
+        }
+      ];
+
+      // State
+      let vault = [];
+      let activeId = null;
+      let currentView = 'write';
+      let splitMode = 0;
+      let leftTab = 'files';
+      let rightTab = 'ai';
+      let semanticZoom = 3;
+      let virtualSpacing = true;
+      let verticalMode = false;
+      let theme = 'paper';
+      let histories = {};
+      let canvasPositions = {};
+      let canvasCustomEdges = {}; // fileId -> [{from, to}]
+      let canvasLinkMode = false;
+      let canvasLinkSource = null;
+      let canvasPan = { x: 40, y: 40, scale: 1 };
+      let pinnedItems = []; // [{id, label, html}]
+      let mountedDirHandle = null;
+      let mountedFolderName = '';
+      let slideIndex = 0;
+      let currentSlides = [];
+      let isSpeaking = false;
+      let editingCanvasSecIdx = null;
+
+      function toast(msg) {
+        const c = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          vault = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_FILES));
+          if (!Array.isArray(vault) || vault.length === 0) vault = JSON.parse(JSON.stringify(DEFAULT_FILES));
+          const st = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+          theme = st.theme || 'paper';
+          virtualSpacing = st.virtualSpacing !== undefined ? st.virtualSpacing : true;
+          activeId = st.activeId && vault.some(f => f.id === st.activeId) ? st.activeId : vault[0].id;
+          canvasPositions = st.canvasPositions || {};
+          canvasCustomEdges = st.canvasCustomEdges || {};
+        } catch (e) {
+          vault = JSON.parse(JSON.stringify(DEFAULT_FILES));
+          activeId = vault[0].id;
+        }
+        vault.forEach(f => {
+          histories[f.id] = [{ ts: f.updatedAt || Date.now(), content: f.content }];
+        });
+      }
+
+      function saveState() {
+        try {
+          const serializableVault = vault.map(f => ({ id: f.id, title: f.title, updatedAt: f.updatedAt, content: f.content }));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(serializableVault));
+          localStorage.setItem(SETTINGS_KEY, JSON.stringify({ theme, virtualSpacing, activeId, canvasPositions, canvasCustomEdges }));
+        } catch (e) {}
+      }
+
+      async function writeMountedFile(file) {
+        if (!file || !file.fileHandle) return;
+        try {
+          const writable = await file.fileHandle.createWritable();
+          await writable.write(file.content);
+          await writable.close();
+          document.getElementById('statSaved').textContent = '● ローカルフォルダへ直接保存済み';
+        } catch (e) {
+          document.getElementById('statSaved').textContent = '● ブラウザ保存済み';
+        }
+      }
+
+      function getActiveFile() {
+        return vault.find(f => f.id === activeId) || vault[0];
+      }
+
+      function recordSnapshot(file) {
+        const list = histories[file.id] || (histories[file.id] = []);
+        const last = list[list.length - 1];
+        if (!last || last.content !== file.content) {
+          list.push({ ts: Date.now(), content: file.content });
+          if (list.length > 40) list.shift();
+        }
+        document.getElementById('historyCount').textContent = list.length;
+      }
+
+      function applyVirtualSpacing(text) {
+        if (!virtualSpacing) return text;
+        return text
+          .replace(/([\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF])([A-Za-z0-9])/g, '$1\u2009$2')
+          .replace(/([A-Za-z0-9])([\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF])/g, '$1\u2009$2');
+      }
+
+      function renderKatexSafe(tex, displayMode) {
+        if (window.katex && typeof window.katex.renderToString === 'function') {
+          try {
+            return window.katex.renderToString(tex.trim(), { displayMode, throwOnError: false, strict: false });
+          } catch (e) {}
+        }
+        return `<code>${escapeHtml(tex)}</code>`;
+      }
+
+      function evaluateTable(rows) {
+        const dataRows = rows.slice(1);
+        const getNum = (colIdx, rowIdx) => {
+          const r = dataRows[rowIdx];
+          if (!r || !r[colIdx]) return 0;
+          const v = parseFloat(String(r[colIdx]).replace(/[^\d.-]/g, ''));
+          return isNaN(v) ? 0 : v;
+        };
+        const colIndex = letter => letter.toUpperCase().charCodeAt(0) - 65;
+
+        return rows.map((row, rIdx) => row.map(cell => {
+          if (rIdx === 0) return { text: cell, isCalc: false };
+          let hasCalc = false;
+          const replaced = cell.replace(/=(SUM|AVG|COUNT)\(([A-Z])(\d+):([A-Z])(\d+)\)/gi, (_, fn, c1, r1, c2, r2) => {
+            hasCalc = true;
+            const col1 = colIndex(c1), col2 = colIndex(c2);
+            const rowStart = parseInt(r1, 10) - 1, rowEnd = parseInt(r2, 10) - 1;
+            const vals = [];
+            for (let ri = Math.min(rowStart, rowEnd); ri <= Math.max(rowStart, rowEnd); ri++) {
+              for (let ci = Math.min(col1, col2); ci <= Math.max(col1, col2); ci++) {
+                vals.push(getNum(ci, ri));
+              }
+            }
+            if (fn.toUpperCase() === 'SUM') return vals.reduce((a, b) => a + b, 0);
+            if (fn.toUpperCase() === 'AVG') return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : 0;
+            if (fn.toUpperCase() === 'COUNT') return vals.length;
+            return 0;
+          });
+          return { text: replaced, isCalc: hasCalc };
+        }));
+      }
+
+      function renderMarkdown(mdText, options = {}) {
+        const zoom = options.zoom !== undefined ? options.zoom : semanticZoom;
+        const allowEmbed = options.allowEmbed !== false;
+        let src = mdText;
+        let fmHtml = '';
+        let fmLineOffset = 0;
+        const fmMatch = src.match(/^---\n([\s\S]*?)\n---\n/);
+        if (fmMatch) {
+          fmLineOffset = fmMatch[0].split('\n').length - 1;
+          if (zoom >= 3) {
+            const pairs = fmMatch[1].split('\n').map(l => l.split(':')).filter(p => p.length >= 2);
+            if (pairs.length) {
+              fmHtml = `<div class="frontmatter-bar">${pairs.map(p => `<span class="fm-pill"><span class="fm-key">${escapeHtml(p[0].trim())}:</span><span>${escapeHtml(p.slice(1).join(':').trim())}</span></span>`).join('')}</div>`;
+            }
+          }
+          src = src.slice(fmMatch[0].length);
+        }
+
+        if (zoom === 1) {
+          const lines = src.split('\n').filter(l => l.trim() && !l.startsWith('<!--'));
+          const title = lines.find(l => l.startsWith('# ')) || '# 要約';
+          const headings = lines.filter(l => l.startsWith('## ')).map(l => '- ' + l.replace(/^##\s+/, ''));
+          const bodySentences = lines.filter(l => !l.startsWith('#') && !l.startsWith('|') && !l.startsWith('```') && !l.startsWith('$$')).slice(0, 3);
+          src = `${title}\n\n> **15秒サマリー（解像度 1/4）**\n\n${bodySentences.join('\n')}\n\n### 主なトピック\n${headings.join('\n')}`;
+        } else if (zoom === 2) {
+          const out = [];
+          let inCode = false;
+          src.split('\n').forEach(line => {
+            if (line.startsWith('```')) { inCode = !inCode; return; }
+            if (inCode) return;
+            if (/^#{1,3}\s/.test(line) || /^- \[[ x]\]/.test(line) || line.startsWith('> ')) out.push(line);
+          });
+          src = out.join('\n\n') || src;
+        }
+
+        // Ghost Drafts placeholders
+        const ghostBlocks = [];
+        src = src.replace(/<!--\s*ghost:start\s*\|\s*active:(\d+)\s*-->([\s\S]*?)<!--\s*ghost:end\s*-->/g, (_, activeStr, inner) => {
+          const idx = ghostBlocks.length;
+          const activeOpt = parseInt(activeStr, 10) || 0;
+          const opts = [];
+          const re = /<!--\s*ghost:opt\s*\|\s*([\s\S]*?)\s*-->/g;
+          let m;
+          while ((m = re.exec(inner)) !== null) opts.push(m[1].trim());
+          if (!opts.length) return '';
+          const safeActive = Math.min(activeOpt, opts.length - 1);
+          ghostBlocks.push(`<div class="ghost-wrapper" data-ghost-idx="${idx}"><div class="ghost-header"><span>👻 Ghost Draft（案 ${safeActive + 1} / ${opts.length}）</span><button class="ghost-switch-btn" onclick="window.__switchGhost(${idx})">次の案に切替 ↻</button></div><div>${formatInline(opts[safeActive], zoom)}</div></div>`);
+          return `\n@@GHOST_BLOCK_${idx}@@\n`;
+        });
+
+        // Display Math Blocks $$ ... $$ placeholders
+        const mathBlocks = [];
+        src = src.replace(/\$\$([\s\S]*?)\$\$/g, (_, tex) => {
+          const idx = mathBlocks.length;
+          mathBlocks.push(`<div class="textbook-math-block">${renderKatexSafe(tex, true)}</div>`);
+          return `\n@@MATH_BLOCK_${idx}@@\n`;
+        });
+
+        const lines = src.split('\n');
+        let html = '';
+        let i = 0;
+
+        while (i < lines.length) {
+          const line = lines[i];
+
+          const gMatch = line.trim().match(/^@@GHOST_BLOCK_(\d+)@@$/);
+          if (gMatch) { html += ghostBlocks[parseInt(gMatch[1], 10)] || ''; i++; continue; }
+
+          const mMatch = line.trim().match(/^@@MATH_BLOCK_(\d+)@@$/);
+          if (mMatch) { html += mathBlocks[parseInt(mMatch[1], 10)] || ''; i++; continue; }
+
+          if (line.trim().startsWith('```')) {
+            const lang = line.trim().slice(3).trim();
+            const codeLines = [];
+            i++;
+            while (i < lines.length && !lines[i].trim().startsWith('```')) {
+              codeLines.push(lines[i]);
+              i++;
+            }
+            const codeStr = codeLines.join('\n');
+            const cid = 'blk_' + Math.random().toString(36).slice(2, 8);
+            if (lang === 'chart') {
+              const rows = codeStr.split('\n').map(r => r.split(',').map(x => x.trim())).filter(r => r.length >= 2 && !isNaN(parseFloat(r[1])));
+              if (rows.length) {
+                const maxV = Math.max(...rows.map(r => parseFloat(r[1])), 1);
+                const bw = Math.max(28, Math.floor(420 / rows.length) - 12);
+                const svgW = Math.max(320, rows.length * (bw + 14) + 40);
+                const bars = rows.map((r, idx) => {
+                  const val = parseFloat(r[1]);
+                  const h = Math.round((val / maxV) * 110);
+                  const x = 24 + idx * (bw + 14);
+                  const y = 130 - h;
+                  return `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="var(--accent)" opacity="0.85" /><text x="${x + bw/2}" y="${y - 5}" text-anchor="middle" font-size="10" fill="var(--text-primary)">${val}</text><text x="${x + bw/2}" y="146" text-anchor="middle" font-size="10" fill="var(--text-secondary)">${escapeHtml(r[0].slice(0, 6))}</text>`;
+                }).join('');
+                html += `<div class="mermaid-box" id="${cid}_wrap"><div class="mermaid-head"><span>📊 Live Chart</span><button class="ghost-switch-btn" onclick="window.__pinBlock('${cid}_wrap', 'Live Chart')">📌 ピン留め</button></div><svg viewBox="0 0 ${svgW} 158" style="width:100%; max-height:190px;">${bars}</svg></div>`;
+              } else {
+                html += `<pre><code>${escapeHtml(codeStr)}</code></pre>`;
+              }
+            } else if (lang === 'mermaid') {
+              html += `<div class="mermaid-box" id="${cid}_wrap">
+                <div class="mermaid-head"><span>Mermaid 図解</span><button class="ghost-switch-btn" onclick="window.__pinBlock('${cid}_wrap', 'Mermaid図解')">📌 ピン留め</button></div>
+                <div class="mermaid">${escapeHtml(codeStr)}</div>
+              </div>`;
+            } else if (lang === 'js:run') {
+              html += `<pre id="${cid}_wrap"><div class="run-code-bar"><span>Executable JS</span><div style="display:flex;gap:5px;"><button class="ghost-switch-btn" onclick="window.__pinBlock('${cid}_wrap', 'Executable JS')">📌 ピン留め</button><button class="run-btn" onclick="window.__runCode('${cid}')">▶ 実行</button></div></div><code id="${cid}">${escapeHtml(codeStr)}</code><div class="run-output" id="${cid}_out" style="display:none;"></div></pre>`;
+            } else {
+              html += `<pre id="${cid}_wrap"><div class="run-code-bar"><span>${escapeHtml(lang || 'code')}</span><button class="ghost-switch-btn" onclick="window.__pinBlock('${cid}_wrap', '${escapeHtml(lang || 'コード')}')">📌 ピン留め</button></div><code>${escapeHtml(codeStr)}</code></pre>`;
+            }
+            i++;
+            continue;
+          }
+
+          // Bidirectional Transclusion ![[Title]]
+          const transMatch = line.trim().match(/^!\[\[([^\]]+)\]\]$/);
+          if (transMatch && allowEmbed) {
+            const targetTitle = transMatch[1].trim();
+            const targetFile = vault.find(f => f.title === targetTitle);
+            if (targetFile) {
+              const excerpt = targetFile.content.split('\n').slice(0, 8).join('\n');
+              const tid = 'tr_' + targetFile.id + '_' + i;
+              html += `<div class="transclusion-box">
+                <div class="transclusion-head">
+                  <span>🔗 双方向埋め込み: <strong>${escapeHtml(targetTitle)}</strong></span>
+                  <div style="display:flex; gap:5px;">
+                    <button class="ghost-switch-btn" onclick="window.__toggleTransEdit('${tid}')">✎ 直接編集</button>
+                    <button class="ghost-switch-btn" onclick="window.__openNoteByTitle('${escapeHtml(targetTitle)}')">開く</button>
+                  </div>
+                </div>
+                <div id="${tid}_view">${renderMarkdown(excerpt, { zoom: 3, allowEmbed: false })}</div>
+                <div id="${tid}_edit" style="display:none;">
+                  <textarea class="transclusion-editor" id="${tid}_ta">${escapeHtml(targetFile.content)}</textarea>
+                  <div style="display:flex; justify-content:flex-end; margin-top:6px;">
+                    <button class="primary-sm-btn" style="flex:none;" onclick="window.__saveTransEdit('${targetFile.id}', '${tid}_ta')">元ファイルへ双方向保存</button>
+                  </div>
+                </div>
+              </div>`;
+            } else {
+              html += `<p><span class="wikilink">![[${escapeHtml(targetTitle)}]] (未作成)</span></p>`;
+            }
+            i++;
+            continue;
+          }
+
+          if (line.trim().startsWith('|') && i + 1 < lines.length && /^\|\s*[-:]+/.test(lines[i + 1].trim())) {
+            const tableRows = [];
+            tableRows.push(line.trim().slice(1, -1).split('|').map(c => c.trim()));
+            i += 2;
+            while (i < lines.length && lines[i].trim().startsWith('|')) {
+              tableRows.push(lines[i].trim().slice(1, -1).split('|').map(c => c.trim()));
+              i++;
+            }
+            const evalRows = evaluateTable(tableRows);
+            html += '<table><thead><tr>' + evalRows[0].map(c => `<th>${formatInline(c.text, zoom)}</th>`).join('') + '</tr></thead><tbody>';
+            for (let r = 1; r < evalRows.length; r++) {
+              html += '<tr>' + evalRows[r].map(c => `<td class="${c.isCalc ? 'calc-cell' : ''}">${formatInline(c.text, zoom)}</td>`).join('') + '</tr>';
+            }
+            html += '</tbody></table>';
+            continue;
+          }
+
+          if (/^###\s+/.test(line)) { html += `<h3>${formatInline(line.replace(/^###\s+/, ''), zoom)}</h3>`; i++; continue; }
+          if (/^##\s+/.test(line)) { html += `<h2>${formatInline(line.replace(/^##\s+/, ''), zoom)}</h2>`; i++; continue; }
+          if (/^#\s+/.test(line)) { html += `<h1>${formatInline(line.replace(/^#\s+/, ''), zoom)}</h1>`; i++; continue; }
+          if (line.trim().startsWith('> ')) { html += `<blockquote>${formatInline(line.trim().slice(2), zoom)}</blockquote>`; i++; continue; }
+
+          if (/^[-*]\s+/.test(line.trim())) {
+            html += '<ul>';
+            while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+              const item = lines[i].trim().replace(/^[-*]\s+/, '');
+              const taskM = item.match(/^\[( |x)\]\s*(.*)$/i);
+              if (taskM) {
+                const checked = taskM[1].toLowerCase() === 'x';
+                const lineIdx = (zoom === 3 || zoom === 4) ? (i + fmLineOffset) : -1;
+                html += `<li style="list-style:none; margin-left:-1.2em;"><label style="cursor:pointer;"><input type="checkbox" class="task-checkbox" ${checked ? 'checked' : ''} onchange="window.__toggleTask(${lineIdx}, this.checked)" />${formatInline(taskM[2], zoom)}</label></li>`;
+              } else {
+                html += `<li>${formatInline(item, zoom)}</li>`;
+              }
+              i++;
+            }
+            html += '</ul>';
+            continue;
+          }
+
+          if (!line.trim()) { i++; continue; }
+          html += `<p>${formatInline(line, zoom)}</p>`;
+          i++;
+        }
+
+        return fmHtml + html;
+      }
+
+      function formatInline(text, zoom) {
+        // Extract inline math $...$ before escaping HTML
+        const inlineMaths = [];
+        let pre = String(text).replace(/\\\$/g, '@@DOLLAR@@').replace(/\$([^\s$][^$\n]*?[^\s$]|[^\s$])\$/g, (_, tex) => {
+          const idx = inlineMaths.length;
+          inlineMaths.push(renderKatexSafe(tex, false));
+          return `@@IMATH_${idx}@@`;
+        });
+
+        let s = escapeHtml(pre);
+        s = applyVirtualSpacing(s);
+        s = s.replace(/｜([^《]+)《([^》]+)》/g, '<ruby>$1<rt>$2</rt></ruby>');
+        s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        s = s.replace(/\[\[([^\]]+)\]\]/g, (_, t) => `<a class="wikilink" data-wikilink="${t}">[[${t}]]</a>`);
+        s = s.replace(/(^|\s)(#[^\s#<]+)/g, '$1<span class="tag-pill">$2</span>');
+
+        if (zoom === 4) {
+          const terms = {
+            'CommonMark': 'Markdownの標準化された共通仕様',
+            'CRDT': 'Conflict-free Replicated Data Type（競合なし複製データ型）',
+            'AST': 'Abstract Syntax Tree（抽象構文木）',
+            'Virtual Spacing': '元ファイルを汚さず描画層のみで和欧間スペースを整える組版技術',
+            'Ghost Drafts': 'ファイルを複製せず段落単位で複数案を保持する分岐執筆機能'
+          };
+          Object.keys(terms).forEach(k => {
+            s = s.replace(new RegExp(`\\b${k}\\b`, 'g'), `<span class="glossary-term" title="${terms[k]}">${k}</span>`);
+          });
+        }
+
+        s = s.replace(/@@IMATH_(\d+)@@/g, (_, idx) => inlineMaths[parseInt(idx, 10)] || '').replace(/@@DOLLAR@@/g, '$');
+        return s;
+      }
+
+      function runMermaidDiagrams() {
+        if (window.mermaid) {
+          try {
+            window.mermaid.initialize({
+              startOnLoad: false,
+              theme: theme === 'obsidian' ? 'dark' : 'default',
+              securityLevel: 'loose', suppressErrors: true
+            });
+            const nodes = document.querySelectorAll('.mermaid:not([data-processed="true"])');
+            if (nodes.length) window.mermaid.run({ nodes });
+          } catch (e) {}
+        }
+      }
+
+      // Global interactive callbacks
+      window.__toggleTask = function(lineIdx, checked) {
+        const file = getActiveFile();
+        const lines = file.content.split('\n');
+        if (lines[lineIdx] && /^- \[[ x]\]/i.test(lines[lineIdx].trim())) {
+          lines[lineIdx] = lines[lineIdx].replace(/\[[ x]\]/i, checked ? '[x]' : '[ ]');
+          updateContent(lines.join('\n'), true);
+        }
+      };
+
+      window.__switchGhost = function(targetIdx) {
+        const file = getActiveFile();
+        let count = 0;
+        const updated = file.content.replace(/<!--\s*ghost:start\s*\|\s*active:(\d+)\s*-->([\s\S]*?)<!--\s*ghost:end\s*-->/g, (full, activeStr, inner) => {
+          if (count++ !== targetIdx) return full;
+          const opts = inner.match(/<!--\s*ghost:opt\s*\|/g) || [];
+          const next = ((parseInt(activeStr, 10) || 0) + 1) % Math.max(1, opts.length);
+          return `<!-- ghost:start | active:${next} -->${inner}<!-- ghost:end -->`;
+        });
+        updateContent(updated, true);
+        toast('段落分岐案を切り替えました');
+      };
+
+      window.__runCode = function(cid) {
+        const codeEl = document.getElementById(cid);
+        const outEl = document.getElementById(cid + '_out');
+        if (!codeEl || !outEl) return;
+        try {
+          const fn = new Function(codeEl.textContent);
+          const res = fn();
+          outEl.textContent = '▶ ' + (res !== undefined ? String(res) : '(完了)');
+          outEl.style.display = 'block';
+        } catch (err) {
+          outEl.textContent = '⚠ Error: ' + err.message;
+          outEl.style.display = 'block';
+        }
+      };
+
+      window.__pinBlock = function(wrapId, label) {
+        const el = document.getElementById(wrapId);
+        if (!el) return;
+        const clone = el.cloneNode(true);
+        // Remove pin button inside clone
+        clone.querySelectorAll('button').forEach(b => { if (b.textContent.includes('ピン留め')) b.remove(); });
+        pinnedItems = [{ id: wrapId, label, html: clone.outerHTML }, ...pinnedItems.filter(p => p.id !== wrapId)].slice(0, 5);
+        rightTab = 'pin';
+        document.querySelectorAll('[data-rtab]').forEach(x => x.classList.toggle('active', x.dataset.rtab === 'pin'));
+        document.getElementById('rightSidebar').classList.remove('collapsed');
+        renderRightSidebar();
+        toast(`「${label}」を右ペインにピン留めしました`);
+      };
+
+      window.__toggleTransEdit = function(tid) {
+        const v = document.getElementById(tid + '_view');
+        const e = document.getElementById(tid + '_edit');
+        if (!v || !e) return;
+        const showEdit = e.style.display === 'none';
+        e.style.display = showEdit ? 'block' : 'none';
+        v.style.display = showEdit ? 'none' : 'block';
+      };
+
+      window.__saveTransEdit = function(targetId, taId) {
+        const ta = document.getElementById(taId);
+        const target = vault.find(f => f.id === targetId);
+        if (!ta || !target) return;
+        target.content = ta.value;
+        target.updatedAt = Date.now();
+        recordSnapshot(target);
+        saveState();
+        writeMountedFile(target);
+        renderAllViews();
+        toast(`「${target.title}」へ双方向保存しました`);
+      };
+
+      window.__openNoteByTitle = function(title) {
+        let found = vault.find(f => f.title === title);
+        if (!found) {
+          found = { id: 'note_' + Date.now(), title, updatedAt: Date.now(), content: `# ${title}\n\n新しいノートです。\n` };
+          vault.unshift(found);
+          histories[found.id] = [{ ts: Date.now(), content: found.content }];
+          toast(`新規ノート「${title}」を作成しました`);
+        }
+        selectFile(found.id);
+      };
+
+      function updateContent(newText, syncEditor = false) {
+        const file = getActiveFile();
+        file.content = newText;
+        file.updatedAt = Date.now();
+        if (syncEditor) document.getElementById('mdEditor').value = newText;
+        recordSnapshot(file);
+        saveState();
+        writeMountedFile(file);
+        renderAllViews();
+      }
+
+      function selectFile(id) {
+        activeId = id;
+        const file = getActiveFile();
+        document.getElementById('docTitleInput').value = file.title;
+        document.getElementById('mdEditor').value = file.content;
+        document.getElementById('historyCount').textContent = (histories[file.id] || []).length;
+        saveState();
+        renderAllViews();
+      }
+
+      function renderAllViews() {
+        const file = getActiveFile();
+        const chars = file.content.replace(/\s+/g, '').length;
+        const mins = Math.max(1, Math.ceil(chars / 500));
+        document.getElementById('statCounts').textContent = `${chars.toLocaleString()} 文字 · 読了 ${mins}分`;
+
+        document.getElementById('previewContent').innerHTML = renderMarkdown(file.content);
+        runMermaidDiagrams();
+
+        renderLeftSidebar();
+        renderRightSidebar();
+
+        if (currentView === 'outline') renderOutlineView();
+        if (currentView === 'board') renderBoardView();
+        if (currentView === 'canvas') renderCanvasView();
+        if (currentView === 'graph') renderGraphView();
+      }
+
+      function renderLeftSidebar() {
+        const body = document.getElementById('leftSidebarBody');
+        const file = getActiveFile();
+
+        if (leftTab === 'files') {
+          let html = `<div class="file-actions-row">
+            <button id="newFileBtn" class="primary-sm-btn">+ 新規</button>
+            <button id="importFileBtn" class="secondary-sm-btn" title="単体.mdを開く">開く</button>
+            <button id="dailyNoteBtn" class="secondary-sm-btn" title="今日のデイリーノートを開く">📅 今日</button>
+            <button id="mountFolderBtn" class="secondary-sm-btn" title="PCのローカルフォルダを直接マウント">📁 フォルダ</button>
+          </div>`;
+          if (mountedFolderName) {
+            html += `<div class="mount-badge"><span>📁 ${escapeHtml(mountedFolderName)}</span><span style="font-size:10px;">同期中</span></div>`;
+          }
+          vault.forEach(f => {
+            html += `<div class="file-item ${f.id === activeId ? 'active' : ''}" data-fid="${f.id}">
+              <span class="file-item-name">📄 ${escapeHtml(f.title)}</span>
+              ${vault.length > 1 ? `<button class="file-del-btn" data-del="${f.id}" title="削除">✕</button>` : ''}
+            </div>`;
+          });
+          body.innerHTML = html;
+          document.getElementById('newFileBtn').onclick = () => {
+            const nf = { id: 'note_' + Date.now(), title: '無題のノート', updatedAt: Date.now(), content: '# 無題のノート\n\n## アイデア\n- [ ] 最初のタスク\n' };
+            vault.unshift(nf);
+            histories[nf.id] = [{ ts: Date.now(), content: nf.content }];
+            selectFile(nf.id);
+            toast('新規ノートを作成しました');
+          };
+          document.getElementById('importFileBtn').onclick = () => document.getElementById('fileImportInput').click();
+          document.getElementById('mountFolderBtn').onclick = mountLocalFolder;
+          document.getElementById('dailyNoteBtn').onclick = openDailyNote;
+          body.querySelectorAll('.file-item').forEach(el => {
+            el.onclick = (e) => {
+              if (e.target.dataset.del) {
+                e.stopPropagation();
+                vault = vault.filter(x => x.id !== e.target.dataset.del);
+                if (activeId === e.target.dataset.del) activeId = vault[0].id;
+                selectFile(activeId);
+                toast('ノートを削除しました');
+                return;
+              }
+              selectFile(el.dataset.fid);
+            };
+          });
+        } else if (leftTab === 'outline') {
+          const headings = file.content.split('\n').filter(l => /^#{1,3}\s+/.test(l));
+          if (!headings.length) {
+            body.innerHTML = '<div style="color:var(--text-muted); font-size:12px;">見出しがありません</div>';
+            return;
+          }
+          body.innerHTML = headings.map(h => {
+            const lvl = h.match(/^(#{1,3})/)[1].length;
+            const txt = h.replace(/^#{1,3}\s+/, '');
+            return `<button class="outline-item h${lvl}" data-heading="${escapeHtml(txt)}">${escapeHtml(txt)}</button>`;
+          }).join('');
+          body.querySelectorAll('.outline-item').forEach(btn => {
+            btn.onclick = () => {
+              const target = Array.from(document.querySelectorAll('#previewContent h1, #previewContent h2, #previewContent h3'))
+                .find(el => el.textContent.trim() === btn.dataset.heading.trim());
+              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+          });
+        } else {
+          const tags = new Set();
+          vault.forEach(f => { (f.content.match(/(?:^|\s)(#[^\s#<]+)/g) || []).forEach(t => tags.add(t.trim())); });
+          body.innerHTML = tags.size
+            ? Array.from(tags).map(t => `<div class="file-item"><span class="tag-pill">${escapeHtml(t)}</span></div>`).join('')
+            : '<div style="color:var(--text-muted); font-size:12px;">タグがありません</div>';
+        }
+      }
+
+      async function mountLocalFolder() {
+        if (typeof window.showDirectoryPicker === 'function') {
+          try {
+            const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+            mountedDirHandle = dirHandle;
+            mountedFolderName = dirHandle.name;
+            const loaded = [];
+            for await (const entry of dirHandle.values()) {
+              if (entry.kind === 'file' && /\.(md|markdown|txt)$/i.test(entry.name)) {
+                const f = await entry.getFile();
+                const text = await f.text();
+                loaded.push({
+                  id: 'fs_' + entry.name,
+                  title: entry.name.replace(/\.(md|markdown|txt)$/i, ''),
+                  updatedAt: f.lastModified || Date.now(),
+                  content: text,
+                  fileHandle: entry
+                });
+              }
+            }
+            if (loaded.length) {
+              vault = loaded;
+              vault.forEach(f => { histories[f.id] = [{ ts: f.updatedAt, content: f.content }]; });
+              selectFile(vault[0].id);
+              toast(`フォルダ「${mountedFolderName}」(${loaded.length}件)を直接マウントしました`);
+            } else {
+              toast('フォルダ内に .md ファイルが見つかりませんでした');
+            }
+            return;
+          } catch (e) {
+            if (e.name === 'AbortError') return;
+          }
+        }
+        // Fallback for environments restricting showDirectoryPicker
+        document.getElementById('folderFallbackInput').click();
+      }
+
+      function renderRightSidebar() {
+        const body = document.getElementById('rightSidebarBody');
+        const file = getActiveFile();
+
+        if (rightTab === 'ai') {
+          const related = vault.filter(f => f.id !== file.id).map(f => {
+            let score = 0;
+            if (file.content.includes(`[[${f.title}]]`) || file.content.includes(`[[${file.title}]]`)) score += 5;
+            const words = f.title.split(/[\s：:]/).filter(w => w.length > 1);
+            words.forEach(w => { if (file.content.includes(w)) score += 2; });
+            return { f, score };
+          }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+          const unlinked = vault.filter(f => f.id !== file.id && file.content.includes(f.title) && !file.content.includes(`[[${f.title}]]`));
+          const todos = (file.content.match(/^- \[ \].*$/gm) || []).length;
+
+          let html = `<div class="margin-card">
+            <div class="margin-card-title"><span>✨ セマンティック余白解析</span></div>
+            <div style="color:var(--text-secondary);">未完了タスク: <strong>${todos}件</strong></div>
+            <div style="color:var(--text-secondary); margin-top:4px;">関連ノート候補: <strong>${related.length}件</strong></div>
+          </div>`;
+
+          if (unlinked.length) {
+            html += `<div class="margin-card">
+              <div class="margin-card-title"><span>🔗 未リンクの言及を検出</span></div>
+              ${unlinked.map(u => `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span>${escapeHtml(u.title)}</span>
+                <button class="ghost-switch-btn" data-autolink="${escapeHtml(u.title)}">リンク化</button>
+              </div>`).join('')}
+            </div>`;
+          }
+
+          // Writing Linter
+          const longSentences = file.content.split(/[。\n]/).filter(sen => sen.trim().length > 120 && !sen.includes('```'));
+          const hasDesu = /(です|ます)[。\n]/.test(file.content);
+          const hasDa = /(である|だ)[。\n]/.test(file.content);
+          const brokenLinks = Array.from(file.content.matchAll(/\[\[([^\]]+)\]\]/g)).map(m => m[1]).filter(t => !vault.some(v => v.title === t));
+          html += `<div class="margin-card">
+            <div class="margin-card-title"><span>🧠 推敲・ロジックチェッカー</span></div>
+            <div style="color:${longSentences.length ? 'var(--warning)' : 'var(--success)'};">• 長文(120字超): ${longSentences.length}件</div>
+            <div style="color:${hasDesu && hasDa ? 'var(--warning)' : 'var(--success)'}; margin-top:3px;">• 文体統一: ${hasDesu && hasDa ? '敬体/常体が混在' : '統一されています'}</div>
+            <div style="color:${brokenLinks.length ? 'var(--danger)' : 'var(--success)'}; margin-top:3px;">• 未作成リンク: ${brokenLinks.length}件</div>
+          </div>`;
+
+          html += `<div class="margin-card">
+            <div class="margin-card-title"><span>📚 関連する知識</span></div>
+            ${related.length ? related.map(r => `<div style="margin-bottom:6px;">
+              <a class="wikilink" onclick="window.__openNoteByTitle('${escapeHtml(r.f.title)}')">${escapeHtml(r.f.title)}</a>
+            </div>`).join('') : '<span style="color:var(--text-muted);">関連ノートは見つかりませんでした</span>'}
+          </div>`;
+
+          body.innerHTML = html;
+          body.querySelectorAll('[data-autolink]').forEach(btn => {
+            btn.onclick = () => {
+              const t = btn.dataset.autolink;
+              updateContent(file.content.replace(t, `[[${t}]]`), true);
+              toast(`「${t}」を双方向リンク化しました`);
+            };
+          });
+        } else if (rightTab === 'pin') {
+          if (!pinnedItems.length) {
+            body.innerHTML = '<div class="margin-card"><div class="margin-card-title"><span>📌 2ペインピン留め読書</span></div><p style="color:var(--text-muted); margin:0;">本文中のコードブロックやMermaid図解の「📌 ピン留め」を押すと、ここに固定表示されます。</p></div>';
+            return;
+          }
+          body.innerHTML = pinnedItems.map((p, idx) => `<div class="margin-card">
+            <div class="margin-card-title"><span>📌 ${escapeHtml(p.label)}</span><button class="ghost-switch-btn" data-unpin="${idx}">解除</button></div>
+            <div class="md-render" style="font-size:12px;">${p.html}</div>
+          </div>`).join('');
+          body.querySelectorAll('[data-unpin]').forEach(b => {
+            b.onclick = () => {
+              pinnedItems.splice(parseInt(b.dataset.unpin, 10), 1);
+              renderRightSidebar();
+            };
+          });
+        } else if (rightTab === 'links') {
+          const backlinks = vault.filter(f => f.id !== file.id && f.content.includes(`[[${file.title}]]`));
+          body.innerHTML = `<div class="margin-card">
+            <div class="margin-card-title"><span>⬅ 被リンク (Backlinks: ${backlinks.length})</span></div>
+            ${backlinks.length ? backlinks.map(b => `<div style="margin-bottom:8px;">
+              <a class="wikilink" onclick="window.__openNoteByTitle('${escapeHtml(b.title)}')">${escapeHtml(b.title)}</a>
+            </div>`).join('') : '<div style="color:var(--text-muted);">このノートへのリンクはまだありません</div>'}
+          </div>`;
+        } else {
+          body.innerHTML = `<div class="margin-card">
+            <div class="margin-card-title"><span>🎧 Podcastリーダー</span></div>
+            <p style="color:var(--text-secondary); margin-top:0;">コード・数式記号を飛ばし、本文だけを音声で朗読します。</p>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <button id="playAudioBtn" class="primary-sm-btn">${isSpeaking ? '⏹ 停止' : '▶ 朗読開始'}</button>
+            </div>
+            <button id="voiceMemoBtn" class="secondary-sm-btn" style="width:100%;">🎙 末尾に音声メモ枠を挿入</button>
+          </div>`;
+          document.getElementById('playAudioBtn').onclick = togglePodcastReader;
+          document.getElementById('voiceMemoBtn').onclick = () => {
+            const stamp = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+            updateContent(file.content + `\n\n> 🎙 メモ (${stamp}): ここに補足内容を追記\n`, true);
+            toast('メモ枠を挿入しました');
+          };
+        }
+      }
+
+      function togglePodcastReader() {
+        if (!('speechSynthesis' in window)) return toast('お使いのブラウザは音声合成に対応していません');
+        if (isSpeaking) { window.speechSynthesis.cancel(); isSpeaking = false; renderRightSidebar(); return; }
+        const file = getActiveFile();
+        const cleanText = file.content.replace(/```[\s\S]*?```/g, '').replace(/\$\$[\s\S]*?\$\$/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/[#*`>\[\]|]/g, ' ').replace(/\s+/g, ' ');
+        const utt = new SpeechSynthesisUtterance(cleanText);
+        utt.lang = 'ja-JP'; utt.rate = 1.08;
+        utt.onend = () => { isSpeaking = false; renderRightSidebar(); };
+        isSpeaking = true;
+        window.speechSynthesis.speak(utt);
+        renderRightSidebar();
+      }
+
+      function parseSections(md) {
+        const lines = md.split('\n');
+        const sections = [];
+        let cur = { title: '導入 / ヘッダー', lines: [], isH2: false };
+        lines.forEach(l => {
+          if (/^##\s+/.test(l)) {
+            if (cur.lines.length || cur.isH2) sections.push(cur);
+            cur = { title: l.replace(/^##\s+/, ''), lines: [], isH2: true };
+          } else cur.lines.push(l);
+        });
+        if (cur.lines.length || cur.isH2) sections.push(cur);
+        return sections;
+      }
+
+      function rebuildFromSections(sections) {
+        return sections.map(s => (s.isH2 ? `## ${s.title}\n` : '') + s.lines.join('\n')).join('\n').replace(/\n{3,}/g, '\n\n');
+      }
+
+      function renderOutlineView() {
+        const el = document.getElementById('viewOutline');
+        const file = getActiveFile();
+        const sections = parseSections(file.content);
+        el.innerHTML = sections.map((s, idx) => `
+          <div class="outline-card">
+            <div class="outline-card-head">
+              <span class="outline-card-title">${s.isH2 ? '📌 ' : ''}${escapeHtml(s.title)}</span>
+              <div style="display:flex; gap:4px;">
+                ${idx > 0 && s.isH2 ? `<button class="secondary-sm-btn" data-move="${idx}" data-dir="-1">↑</button>` : ''}
+                ${idx < sections.length - 1 && s.isH2 ? `<button class="secondary-sm-btn" data-move="${idx}" data-dir="1">↓</button>` : ''}
+              </div>
+            </div>
+            <div class="outline-card-body md-render">${renderMarkdown(s.lines.join('\n'))}</div>
+          </div>
+        `).join('');
+        runMermaidDiagrams();
+        el.querySelectorAll('[data-move]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = parseInt(btn.dataset.move, 10), dir = parseInt(btn.dataset.dir, 10), target = idx + dir;
+            if (target < 0 || target >= sections.length || !sections[target].isH2) return;
+            [sections[idx], sections[target]] = [sections[target], sections[idx]];
+            updateContent(rebuildFromSections(sections), true);
+            toast('セクション順序を更新しました');
+          };
+        });
+      }
+
+      function renderBoardView() {
+        const el = document.getElementById('viewBoard');
+        const file = getActiveFile();
+        const sections = parseSections(file.content).filter(s => s.isH2);
+        if (!sections.length) {
+          el.innerHTML = '<div style="color:var(--text-muted);">H2見出し（##）を追加するとカンバン列が自動生成されます。</div>';
+          return;
+        }
+        el.innerHTML = `<div class="board-columns">${sections.map((s, sIdx) => {
+          const tasks = s.lines.filter(l => /^[-*]\s+/.test(l.trim()));
+          return `<div class="board-col">
+            <div class="board-col-title"><span>${escapeHtml(s.title)}</span><span class="kbd-hint">${tasks.length}</span></div>
+            ${tasks.map((t, tIdx) => {
+              const isDone = /^- \[x\]/i.test(t.trim());
+              const label = t.trim().replace(/^[-*]\s+(\[[ x]\]\s*)?/i, '');
+              return `<div class="board-card">
+                <div style="${isDone ? 'text-decoration:line-through; color:var(--text-muted);' : ''}">${escapeHtml(label)}</div>
+                <div class="board-card-actions"><button class="ghost-switch-btn" data-btoggle="${sIdx}:${tIdx}">${isDone ? '未完了へ' : '完了にする'}</button></div>
+              </div>`;
+            }).join('')}
+            <button class="secondary-sm-btn" data-badd="${sIdx}">+ カードを追加</button>
+          </div>`;
+        }).join('')}</div>`;
+
+        el.querySelectorAll('[data-btoggle]').forEach(btn => {
+          btn.onclick = () => {
+            const [si, ti] = btn.dataset.btoggle.split(':').map(Number);
+            const allSecs = parseSections(file.content), h2Secs = allSecs.filter(x => x.isH2), sec = h2Secs[si];
+            let seen = 0;
+            sec.lines = sec.lines.map(l => {
+              if (/^[-*]\s+/.test(l.trim()) && seen++ === ti) {
+                if (/^- \[x\]/i.test(l.trim())) return l.replace(/\[x\]/i, '[ ]');
+                if (/^- \[ \]/i.test(l.trim())) return l.replace(/\[ \]/i, '[x]');
+                return l.replace(/^([-*]\s+)/, '$1[x] ');
+              }
+              return l;
+            });
+            updateContent(rebuildFromSections(allSecs), true);
+          };
+        });
+        el.querySelectorAll('[data-badd]').forEach(btn => {
+          btn.onclick = () => {
+            const si = parseInt(btn.dataset.badd, 10), allSecs = parseSections(file.content), h2Secs = allSecs.filter(x => x.isH2);
+            h2Secs[si].lines.push('- [ ] 新規タスク');
+            updateContent(rebuildFromSections(allSecs), true);
+            toast('ボードにタスクを追加しました');
+          };
+        });
+      }
+
+      // Spatial Canvas View (Full Editing + Custom Edges + JSON Canvas)
+      function renderCanvasView() {
+        const stage = document.getElementById('canvasStage');
+        const nodesEl = document.getElementById('canvasNodes');
+        const svgEl = document.getElementById('canvasSvg');
+        const file = getActiveFile();
+        const sections = parseSections(file.content);
+
+        stage.style.transform = `translate(${canvasPan.x}px, ${canvasPan.y}px) scale(${canvasPan.scale})`;
+
+        let nodesHtml = '';
+        const coords = [];
+        sections.forEach((s, idx) => {
+          const key = `${file.id}_sec_${idx}`;
+          if (!canvasPositions[key]) canvasPositions[key] = { x: 40 + (idx % 3) * 290, y: 40 + Math.floor(idx / 3) * 200 };
+          const pos = canvasPositions[key];
+          coords.push(pos);
+          const isSel = canvasLinkSource === idx;
+          nodesHtml += `<div class="canvas-node ${isSel ? 'link-selected' : ''}" data-ckey="${key}" data-cidx="${idx}" style="left:${pos.x}px; top:${pos.y}px;">
+            <div class="canvas-node-title">${escapeHtml(s.title)}</div>
+            <div class="canvas-node-snippet">${escapeHtml(s.lines.join(' ').slice(0, 140))}</div>
+          </div>`;
+        });
+        nodesEl.innerHTML = nodesHtml;
+
+        // Sequential edges + custom edges
+        let paths = '';
+        for (let k = 0; k < coords.length - 1; k++) {
+          const a = coords[k], b = coords[k + 1];
+          const x1 = a.x + 250, y1 = a.y + 55, x2 = b.x, y2 = b.y + 55;
+          paths += `<path d="M ${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.45" />`;
+        }
+        const customList = canvasCustomEdges[file.id] || [];
+        customList.forEach(ed => {
+          const a = coords[ed.from], b = coords[ed.to];
+          if (!a || !b) return;
+          const x1 = a.x + 125, y1 = a.y + 55, x2 = b.x + 125, y2 = b.y + 55;
+          paths += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--success)" stroke-width="2.5" opacity="0.85" />`;
+        });
+        svgEl.innerHTML = paths;
+
+        nodesEl.querySelectorAll('.canvas-node').forEach(node => {
+          const idx = parseInt(node.dataset.cidx, 10);
+          node.ondblclick = (e) => {
+            e.stopPropagation();
+            editingCanvasSecIdx = idx;
+            const sec = sections[idx];
+            document.getElementById('canvasEditTitle').value = sec.title;
+            document.getElementById('canvasEditBody').value = sec.lines.join('\n');
+            document.getElementById('canvasEditModal').classList.add('open');
+          };
+          node.onmousedown = (e) => {
+            e.stopPropagation();
+            if (canvasLinkMode) {
+              if (canvasLinkSource === null) {
+                canvasLinkSource = idx;
+                renderCanvasView();
+                toast('接続先のカードをクリックしてください');
+              } else if (canvasLinkSource !== idx) {
+                const list = canvasCustomEdges[file.id] || (canvasCustomEdges[file.id] = []);
+                list.push({ from: canvasLinkSource, to: idx });
+                canvasLinkSource = null;
+                canvasLinkMode = false;
+                document.getElementById('canvasLinkModeBtn').classList.remove('active');
+                saveState();
+                renderCanvasView();
+                toast('カードを矢印で接続しました');
+              }
+              return;
+            }
+            const key = node.dataset.ckey;
+            const startX = e.clientX, startY = e.clientY;
+            const origX = canvasPositions[key].x, origY = canvasPositions[key].y;
+            const onMove = (ev) => {
+              canvasPositions[key] = {
+                x: origX + (ev.clientX - startX) / canvasPan.scale,
+                y: origY + (ev.clientY - startY) / canvasPan.scale
+              };
+              node.style.left = canvasPositions[key].x + 'px';
+              node.style.top = canvasPositions[key].y + 'px';
+            };
+            const onUp = () => {
+              window.removeEventListener('mousemove', onMove);
+              window.removeEventListener('mouseup', onUp);
+              saveState();
+              renderCanvasView();
+            };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+          };
+        });
+      }
+
+      function setView(view) {
+        currentView = view;
+        document.querySelectorAll('.mode-pill').forEach(p => p.classList.toggle('active', p.dataset.view === view));
+        document.getElementById('viewWrite').style.display = view === 'write' ? 'flex' : 'none';
+        document.getElementById('viewOutline').style.display = view === 'outline' ? 'block' : 'none';
+        document.getElementById('viewBoard').style.display = view === 'board' ? 'block' : 'none';
+        document.getElementById('viewCanvas').style.display = view === 'canvas' ? 'block' : 'none';
+        document.getElementById('viewGraph').style.display = view === 'graph' ? 'block' : 'none';
+        renderAllViews();
+      }
+
+      // Slash Commands
+      const SLASH_ITEMS = [
+        { cmd: '/math', label: '📐 教科書数式（分数・√・Σ・∬）', insert: '$$\n\\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\n$$' },
+        { cmd: '/chem', label: '⚗️ 化学反応式（mhchem）', insert: '$$\n\\ce{2H2 + O2 -> 2H2O}\n$$' },
+        { cmd: '/sum', label: '∑ 総和・積分公式', insert: '$$\n\\sum_{k=1}^{n} k = \\frac{1}{2}n(n+1) \\qquad \\iint_D f(x,y)\\,dx\\,dy\n$$' },
+        { cmd: '/chart', label: '📈 インライン棒グラフ (CSV)', insert: '```chart\n1月, 120\n2月, 195\n3月, 260\n4月, 310\n```' },
+        { cmd: '/mermaid', label: '📊 Mermaidフローチャート', insert: '```mermaid\ngraph TD\n  A[開始] --> B[処理]\n  B --> C[完了]\n```' },
+        { cmd: '/calc', label: '🧮 自動計算テーブル', insert: '| 項目 | 数値 |\n| --- | --- |\n| データA | 100 |\n| データB | 250 |\n| 合計 | =SUM(B1:B2) |' },
+        { cmd: '/ghost', label: '👻 Ghost Draft（段落分岐）', insert: '<!-- ghost:start | active:0 -->\n<!-- ghost:opt | A案の文章 -->\n<!-- ghost:opt | B案の文章 -->\n<!-- ghost:end -->' },
+        { cmd: '/js', label: '▶ 実行可能JSコード', insert: '```js:run\nreturn "計算結果: " + (12 * 34);\n```' },
+        { cmd: '/ruby', label: '🈷️ 日本語ルビ（ふりがな）', insert: '｜漢字《かんじ》' },
+        { cmd: '/card', label: '🎓 暗記カード (Q :: A)', insert: '問題・公式 :: 答え・解説' }
+      ];
+
+      function checkSlashMenu() {
+        const ed = document.getElementById('mdEditor');
+        const menu = document.getElementById('slashMenu');
+        const pos = ed.selectionStart;
+        const before = ed.value.slice(0, pos);
+        const line = before.split('\n').pop();
+        const match = line.match(/(?:^|\s)(\/[a-z]*)$/i);
+        if (!match) { menu.classList.remove('open'); return; }
+        const q = match[1].toLowerCase();
+        const filtered = SLASH_ITEMS.filter(it => it.cmd.startsWith(q) || it.label.toLowerCase().includes(q.slice(1)));
+        if (!filtered.length) { menu.classList.remove('open'); return; }
+        menu.innerHTML = filtered.map((it, idx) => `<button class="slash-item ${idx === 0 ? 'active' : ''}" data-sidx="${idx}"><span>${escapeHtml(it.label)}</span><span class="kbd-hint">${escapeHtml(it.cmd)}</span></button>`).join('');
+        menu.classList.add('open');
+        menu.querySelectorAll('.slash-item').forEach((btn, idx) => {
+          btn.onclick = () => {
+            const chosen = filtered[idx];
+            const replaceStart = pos - match[1].length;
+            const nextVal = ed.value.slice(0, replaceStart) + chosen.insert + ed.value.slice(pos);
+            menu.classList.remove('open');
+            updateContent(nextVal, true);
+            ed.focus();
+          };
+        });
+      }
+
+      const OMNI_COMMANDS = [
+        { label: '📄 新規ノートを作成', action: () => document.getElementById('newFileBtn')?.click() },
+        { label: '📁 ローカルフォルダを直接マウント', action: mountLocalFolder },
+        { label: '🔀 モード切替: Write (執筆)', action: () => setView('write') },
+        { label: '🌳 モード切替: Outline (構造)', action: () => setView('outline') },
+        { label: '📋 モード切替: Board (カンバン)', action: () => setView('board') },
+        { label: '🎨 モード切替: Canvas (空間思考)', action: () => setView('canvas') },
+        { label: '✅ 未完了タスクだけを別ノートに抽出', action: () => {
+          const file = getActiveFile();
+          const todos = file.content.match(/^- \[ \].*$/gm) || [];
+          if (!todos.length) return toast('未完了タスクがありません');
+          const nf = { id: 'todo_' + Date.now(), title: `${file.title} - 未完了タスク`, updatedAt: Date.now(), content: `# ${file.title} の未完了タスク\n\n${todos.join('\n')}\n` };
+          vault.unshift(nf);
+          histories[nf.id] = [{ ts: Date.now(), content: nf.content }];
+          selectFile(nf.id);
+          toast(`${todos.length}件のタスクを抽出しました`);
+        }},
+        { label: '📽 プレゼンスライドに変換して表示', action: () => openSlides() },
+        { label: '🌙 テーマを切り替え', action: () => document.getElementById('themeBtn').click() }
+      ];
+
+      function openOmni() {
+        const modal = document.getElementById('omniModal');
+        const input = document.getElementById('omniInput');
+        modal.classList.add('open');
+        input.value = '';
+        renderOmniList('');
+        setTimeout(() => input.focus(), 30);
+      }
+
+      function renderOmniList(q) {
+        const list = document.getElementById('omniList');
+        const ql = q.trim().toLowerCase();
+        const fileItems = vault.filter(f => f.title.toLowerCase().includes(ql)).map(f => ({
+          label: `📄 開く: ${f.title}`,
+          action: () => selectFile(f.id)
+        }));
+        const cmdItems = OMNI_COMMANDS.filter(c => c.label.toLowerCase().includes(ql));
+        const all = [...cmdItems, ...fileItems];
+        list.innerHTML = all.map((it, idx) => `<button class="omni-item ${idx === 0 ? 'selected' : ''}"><span>${escapeHtml(it.label)}</span></button>`).join('');
+        list.querySelectorAll('.omni-item').forEach((btn, idx) => {
+          btn.onclick = () => { document.getElementById('omniModal').classList.remove('open');
+            document.getElementById('searchModal').classList.remove('open');
+            document.getElementById('flashcardModal').classList.remove('open');
+            document.getElementById('cryptoModal').classList.remove('open'); all[idx].action(); };
+        });
+      }
+
+      function openSlides() {
+        const file = getActiveFile();
+        const sections = parseSections(file.content);
+        currentSlides = sections.map(s => `<h1>${escapeHtml(s.title)}</h1>` + renderMarkdown(s.lines.join('\n')));
+        if (!currentSlides.length) currentSlides = ['<h1>空のスライド</h1>'];
+        slideIndex = 0;
+        renderSlide();
+        document.getElementById('slidesOverlay').classList.add('open');
+      }
+
+      function renderSlide() {
+        document.getElementById('slideCounter').textContent = `${slideIndex + 1} / ${currentSlides.length}`;
+        document.getElementById('slideCard').innerHTML = currentSlides[slideIndex];
+        runMermaidDiagrams();
+      }
+
+
+      // 5th View: Interactive Knowledge Graph
+      function renderGraphView() {
+        const cvs = document.getElementById('graphCanvas');
+        const wrap = document.getElementById('viewGraph');
+        if (!cvs || !wrap) return;
+        const w = wrap.clientWidth || 700, h = wrap.clientHeight || 480;
+        cvs.width = w * (window.devicePixelRatio || 1);
+        cvs.height = h * (window.devicePixelRatio || 1);
+        const ctx = cvs.getContext('2d');
+        ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+
+        const nodes = vault.map((f, idx) => {
+          const angle = (idx / Math.max(1, vault.length)) * Math.PI * 2;
+          const r = Math.min(w, h) * 0.28;
+          return { id: f.id, title: f.title, x: w / 2 + Math.cos(angle) * r, y: h / 2 + Math.sin(angle) * r, active: f.id === activeId };
+        });
+
+        const edges = [];
+        vault.forEach(f => {
+          vault.forEach(target => {
+            if (f.id !== target.id && (f.content.includes(`[[${target.title}]]`) || f.content.includes(`![[${target.title}]]`))) {
+              edges.push([f.id, target.id]);
+            }
+          });
+        });
+
+        const style = getComputedStyle(document.documentElement);
+        const accent = style.getPropertyValue('--accent').trim() || '#2563eb';
+        const ink = style.getPropertyValue('--text-primary').trim() || '#1f1e1b';
+        const muted = style.getPropertyValue('--border-strong').trim() || '#ccc';
+        const bg = style.getPropertyValue('--bg-elevated').trim() || '#fff';
+
+        ctx.clearRect(0, 0, w, h);
+        edges.forEach(([aId, bId]) => {
+          const a = nodes.find(n => n.id === aId), b = nodes.find(n => n.id === bId);
+          if (!a || !b) return;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = muted; ctx.lineWidth = 1.5; ctx.stroke();
+        });
+
+        nodes.forEach(n => {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.active ? 18 : 13, 0, Math.PI * 2);
+          ctx.fillStyle = n.active ? accent : bg;
+          ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = accent; ctx.stroke();
+          ctx.fillStyle = ink; ctx.font = '12px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(n.title.slice(0, 18), n.x, n.y + 30);
+        });
+
+        cvs.onclick = (e) => {
+          const rect = cvs.getBoundingClientRect();
+          const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+          const hit = nodes.find(n => Math.hypot(n.x - mx, n.y - my) < 22);
+          if (hit) { selectFile(hit.id); setView('write'); toast(`「${hit.title}」を開きました`); }
+        };
+      }
+
+      // Pomodoro Focus Timer
+      let pomoSeconds = 25 * 60, pomoInterval = null;
+      function togglePomodoro() {
+        if (pomoInterval) {
+          clearInterval(pomoInterval); pomoInterval = null;
+          toast('集中タイマーを一時停止しました');
+          return;
+        }
+        toast('🍅 25分の集中スプリントを開始しました');
+        pomoInterval = setInterval(() => {
+          pomoSeconds--;
+          if (pomoSeconds <= 0) {
+            clearInterval(pomoInterval); pomoInterval = null; pomoSeconds = 25 * 60;
+            toast('🎉 25分の集中スプリント完了！小休憩しましょう');
+          }
+          const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+          const sec = String(pomoSeconds % 60).padStart(2, '0');
+          const el = document.getElementById('pomoTimer');
+          if (el) el.textContent = `${m}:${sec}`;
+        }, 1000);
+      }
+
+      // Vault Search & Replace
+      function openVaultSearch() {
+        document.getElementById('searchModal').classList.add('open');
+        renderVaultSearch('');
+        setTimeout(() => document.getElementById('vaultSearchInput').focus(), 30);
+      }
+      function renderVaultSearch(q) {
+        const resEl = document.getElementById('vaultSearchResults');
+        if (!q.trim()) { resEl.innerHTML = '<div style="color:var(--text-muted); padding:8px;">全ファイルからキーワードを検索できます。</div>'; return; }
+        const matches = [];
+        vault.forEach(f => {
+          f.content.split('\n').forEach((line, idx) => {
+            if (line.toLowerCase().includes(q.toLowerCase())) {
+              matches.push({ f, lineIdx: idx + 1, line });
+            }
+          });
+        });
+        if (!matches.length) { resEl.innerHTML = '<div style="color:var(--text-muted); padding:8px;">一致する箇所はありませんでした。</div>'; return; }
+        resEl.innerHTML = matches.slice(0, 40).map(m => `<div class="file-item" data-jump="${m.f.id}" style="flex-direction:column; align-items:flex-start;">
+          <div style="font-weight:600; font-size:12px; color:var(--accent-text);">📄 ${escapeHtml(m.f.title)} (L${m.lineIdx})</div>
+          <div style="font-size:12px; color:var(--text-secondary);">${escapeHtml(m.line.slice(0, 90))}</div>
+        </div>`).join('');
+        resEl.querySelectorAll('[data-jump]').forEach(el => {
+          el.onclick = () => { selectFile(el.dataset.jump); document.getElementById('searchModal').classList.remove('open'); };
+        });
+      }
+
+
+      // Daily Note (YYYY-MM-DD)
+      function openDailyNote() {
+        const d = new Date();
+        const title = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        let found = vault.find(f => f.title === title);
+        if (!found) {
+          found = {
+            id: 'daily_' + title,
+            title,
+            updatedAt: Date.now(),
+            content: `---\ntype: daily\ndate: ${title}\n---\n# 📅 ${title} デイリーノート\n\n## 今日のフォーカス\n- [ ] 最重要タスク\n\n## 思考ログ・メモ\n`
+          };
+          vault.unshift(found);
+          histories[found.id] = [{ ts: Date.now(), content: found.content }];
+          toast(`今日のノート「${title}」を作成しました`);
+        }
+        selectFile(found.id);
+      }
+
+      // Active Recall Flashcards (Q :: A)
+      let fcDeck = [], fcIndex = 0, fcFlipped = false;
+      function openFlashcards() {
+        fcDeck = [];
+        vault.forEach(f => {
+          f.content.split('\n').forEach(line => {
+            const m = line.match(/^([^:]+?)\s*::\s*(.+)$/);
+            if (m && !line.trim().startsWith('<!--')) {
+              fcDeck.push({ title: f.title, q: m[1].replace(/^[-*]\s+/, '').trim(), a: m[2].trim() });
+            }
+          });
+        });
+        if (!fcDeck.length) {
+          fcDeck = [{ title: 'サンプル', q: '二次の解の公式: $x = ?$', a: '$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$' }];
+        }
+        fcIndex = 0; fcFlipped = false;
+        renderFlashcard();
+        document.getElementById('flashcardModal').classList.add('open');
+      }
+      function renderFlashcard() {
+        const card = fcDeck[fcIndex];
+        document.getElementById('flashcardMeta').textContent = `カード ${fcIndex + 1} / ${fcDeck.length} · 出典: ${card.title}`;
+        const box = document.getElementById('flashcardBox');
+        box.innerHTML = fcFlipped
+          ? `<div style="font-size:12px;color:var(--success);margin-bottom:8px;">ANSWER</div><div>${formatInline(card.a, 3)}</div>`
+          : `<div style="font-size:12px;color:var(--accent);margin-bottom:8px;">QUESTION (クリックで裏返す)</div><div>${formatInline(card.q, 3)}</div>`;
+      }
+
+      // Zero-Knowledge AES-GCM Encryption
+      async function deriveAesKey(pass, salt) {
+        const enc = new TextEncoder();
+        const keyMat = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
+        return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, keyMat, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      }
+      function openCryptoModal() {
+        const file = getActiveFile();
+        const isEnc = file.content.trim().startsWith('<!-- aether:encrypted');
+        document.getElementById('cryptoTitle').textContent = isEnc ? '🔓 ノートを復号する' : '🔒 AES-GCM でノートを暗号化';
+        document.getElementById('cryptoPassInput').value = '';
+        document.getElementById('cryptoModal').classList.add('open');
+        setTimeout(() => document.getElementById('cryptoPassInput').focus(), 30);
+      }
+      async function execCrypto() {
+        const pass = document.getElementById('cryptoPassInput').value;
+        if (!pass) return toast('パスフレーズを入力してください');
+        const file = getActiveFile();
+        const isEnc = file.content.trim().startsWith('<!-- aether:encrypted');
+        try {
+          if (!isEnc) {
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const key = await deriveAesKey(pass, salt);
+            const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(file.content)));
+            const payload = btoa(String.fromCharCode(...salt, ...iv, ...ct));
+            updateContent(`<!-- aether:encrypted:${payload} -->\n# 🔒 暗号化済みノート\nこのノートは AES-GCM で保護されています。右上の 🔒 ボタンから復号できます。`, true);
+            toast('ノートを AES-GCM で暗号化しました');
+          } else {
+            const m = file.content.match(/<!-- aether:encrypted:([A-Za-z0-9+/=]+) -->/);
+            if (!m) return toast('暗号化データが見つかりません');
+            const raw = Uint8Array.from(atob(m[1]), c => c.charCodeAt(0));
+            const salt = raw.slice(0, 16), iv = raw.slice(16, 28), ct = raw.slice(28);
+            const key = await deriveAesKey(pass, salt);
+            const plain = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct));
+            updateContent(plain, true);
+            toast('ノートを復号しました');
+          }
+          document.getElementById('cryptoModal').classList.remove('open');
+        } catch (e) {
+          toast('パスフレーズが正しくないか、復号に失敗しました');
+        }
+      }
+
+      function initEvents() {
+        document.querySelectorAll('.mode-pill').forEach(p => { p.onclick = () => setView(p.dataset.view); });
+        document.getElementById('toggleLeftBtn').onclick = () => document.getElementById('leftSidebar').classList.toggle('collapsed');
+        document.getElementById('toggleRightBtn').onclick = () => document.getElementById('rightSidebar').classList.toggle('collapsed');
+
+        document.querySelectorAll('[data-ltab]').forEach(t => {
+          t.onclick = () => {
+            leftTab = t.dataset.ltab;
+            document.querySelectorAll('[data-ltab]').forEach(x => x.classList.toggle('active', x === t));
+            renderLeftSidebar();
+          };
+        });
+        document.querySelectorAll('[data-rtab]').forEach(t => {
+          t.onclick = () => {
+            rightTab = t.dataset.rtab;
+            document.querySelectorAll('[data-rtab]').forEach(x => x.classList.toggle('active', x === t));
+            renderRightSidebar();
+          };
+        });
+
+        const editor = document.getElementById('mdEditor');
+        editor.addEventListener('keydown', (e) => {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            const st = editor.selectionStart, en = editor.selectionEnd;
+            updateContent(editor.value.slice(0, st) + '  ' + editor.value.slice(en), true);
+            editor.selectionStart = editor.selectionEnd = st + 2;
+          }
+        });
+        document.addEventListener('click', (e) => {
+          const wl = e.target.closest && e.target.closest('a.wikilink[data-wikilink]');
+          if (wl) { e.preventDefault(); window.__openNoteByTitle(wl.dataset.wikilink); }
+        });
+        document.getElementById('omniInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            const sel = document.querySelector('#omniList .omni-item.selected') || document.querySelector('#omniList .omni-item');
+            if (sel) sel.click();
+          }
+        });
+        editor.addEventListener('input', () => {
+          updateContent(editor.value, false);
+          checkSlashMenu();
+        });
+        editor.addEventListener('paste', (e) => {
+          const text = (e.clipboardData || window.clipboardData).getData('text');
+          if (text && text.includes('\t') && text.includes('\n')) {
+            e.preventDefault();
+            const rows = text.trim().split('\n').map(r => r.split('\t').map(c => c.trim()));
+            if (rows.length >= 2) {
+              const mdTable = `| ${rows[0].join(' | ')} |\n| ${rows[0].map(() => '---').join(' | ')} |\n${rows.slice(1).map(r => '| ' + r.join(' | ') + ' |').join('\n')}`;
+              const start = editor.selectionStart;
+              updateContent(editor.value.slice(0, start) + mdTable + editor.value.slice(editor.selectionEnd), true);
+              toast('表データをMarkdownテーブルへ自動変換しました');
+            }
+          }
+        });
+
+        document.getElementById('docTitleInput').addEventListener('input', (e) => {
+          const file = getActiveFile();
+          file.title = e.target.value || '無題';
+          saveState();
+          renderLeftSidebar();
+        });
+
+        document.querySelectorAll('[data-insert]').forEach(btn => {
+          btn.onclick = () => {
+            const ins = btn.dataset.insert, s = editor.selectionStart, e = editor.selectionEnd;
+            updateContent(editor.value.slice(0, s) + ins + editor.value.slice(e), true);
+            editor.focus();
+          };
+        });
+
+        document.getElementById('insertGhostBtn').onclick = () => {
+          updateContent(editor.value + `\n<!-- ghost:start | active:0 -->\n<!-- ghost:opt | A案：ここに最初の表現を書きます。 -->\n<!-- ghost:opt | B案：ここに比較したい別の表現を書きます。 -->\n<!-- ghost:end -->\n`, true);
+          toast('段落分岐（Ghost Draft）を挿入しました');
+        };
+        document.getElementById('insertCalcBtn').onclick = () => {
+          updateContent(editor.value + `\n| 項目 | 数量 | 単価 |\n| --- | --- | --- |\n| アイテムA | 2 | 1200 |\n| アイテムB | 5 | 800 |\n| 合計 | =SUM(B1:B2) | =SUM(C1:C2) |\n`, true);
+          toast('自動計算テーブルを挿入しました');
+        };
+        document.getElementById('insertMermaidBtn').onclick = () => {
+          updateContent(editor.value + `\n\`\`\`mermaid\ngraph LR\n  A[課題] --> B[解決策]\n  B --> C[成果]\n\`\`\`\n`, true);
+          toast('Mermaid図解を挿入しました');
+        };
+
+        document.getElementById('splitToggleBtn').onclick = () => {
+          splitMode = (splitMode + 1) % 3;
+          const ed = document.getElementById('editorPane'), pv = document.getElementById('previewPane');
+          if (splitMode === 0) { ed.style.display = 'flex'; pv.style.display = 'block'; }
+          if (splitMode === 1) { ed.style.display = 'flex'; pv.style.display = 'none'; }
+          if (splitMode === 2) { ed.style.display = 'none'; pv.style.display = 'block'; }
+        };
+
+        document.getElementById('virtualSpacingBtn').onclick = (e) => {
+          virtualSpacing = !virtualSpacing;
+          e.currentTarget.classList.toggle('active', virtualSpacing);
+          e.currentTarget.textContent = virtualSpacing ? '組版ON' : '組版OFF';
+          saveState(); renderAllViews();
+        };
+        document.getElementById('verticalBtn').onclick = (e) => {
+          verticalMode = !verticalMode;
+          e.currentTarget.classList.toggle('active', verticalMode);
+          document.getElementById('previewPane').classList.toggle('vertical-mode', verticalMode);
+        };
+
+        const themes = ['paper', 'obsidian', 'light'], themeLabels = { paper: 'Paper', obsidian: 'Obsidian', light: 'Light' };
+        document.getElementById('themeBtn').onclick = (e) => {
+          theme = themes[(themes.indexOf(theme) + 1) % themes.length];
+          document.documentElement.setAttribute('data-theme', theme);
+          e.currentTarget.textContent = themeLabels[theme];
+          saveState();
+          renderAllViews();
+        };
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeBtn').textContent = themeLabels[theme];
+
+        document.getElementById('zenBtn').onclick = () => document.body.classList.add('zen-mode');
+        document.getElementById('zenExitBtn').onclick = () => document.body.classList.remove('zen-mode');
+
+        const zoomLabels = { 1: '15秒要約', 2: '見出し＋要点', 3: '全文表示', 4: '用語注釈ON' };
+        document.getElementById('semanticZoomSlider').addEventListener('input', (e) => {
+          semanticZoom = parseInt(e.target.value, 10);
+          document.getElementById('semanticZoomLabel').textContent = zoomLabels[semanticZoom];
+          document.getElementById('previewContent').innerHTML = renderMarkdown(getActiveFile().content);
+          runMermaidDiagrams();
+        });
+
+        document.getElementById('timeTravelBtn').onclick = () => {
+          const list = histories[activeId] || [];
+          const slider = document.getElementById('historyScrubSlider');
+          slider.max = Math.max(0, list.length - 1); slider.value = slider.max;
+          const showSnap = (idx) => {
+            const snap = list[idx];
+            if (!snap) return;
+            document.getElementById('historyMeta').textContent = `スナップショット ${parseInt(idx, 10) + 1} / ${list.length} (${new Date(snap.ts).toLocaleTimeString('ja-JP')})`;
+            document.getElementById('historyPreview').textContent = snap.content;
+          };
+          showSnap(slider.value);
+          slider.oninput = () => showSnap(slider.value);
+          document.getElementById('restoreHistoryBtn').onclick = () => {
+            const snap = list[slider.value];
+            if (snap) updateContent(snap.content, true);
+            document.getElementById('historyModal').classList.remove('open');
+            toast('過去の思考状態を復元しました');
+          };
+          document.getElementById('historyModal').classList.add('open');
+        };
+        document.getElementById('closeHistoryBtn').onclick = () => document.getElementById('historyModal').classList.remove('open');
+
+        // Canvas Edit Modal & Controls
+        document.getElementById('closeCanvasEditBtn').onclick = () => document.getElementById('canvasEditModal').classList.remove('open');
+        document.getElementById('saveCanvasEditBtn').onclick = () => {
+          if (editingCanvasSecIdx === null) return;
+          const file = getActiveFile();
+          const sections = parseSections(file.content);
+          const sec = sections[editingCanvasSecIdx];
+          if (sec) {
+            sec.title = document.getElementById('canvasEditTitle').value || sec.title;
+            sec.lines = document.getElementById('canvasEditBody').value.split('\n');
+            updateContent(rebuildFromSections(sections), true);
+            toast('Canvasカードを更新しました');
+          }
+          document.getElementById('canvasEditModal').classList.remove('open');
+        };
+        document.getElementById('canvasAddCardBtn').onclick = () => {
+          const file = getActiveFile();
+          updateContent(file.content + `\n\n## 新規思考カード\nここにアイデアを記入します。\n`, true);
+          toast('Canvasに新規カードを追加しました');
+        };
+        document.getElementById('canvasLinkModeBtn').onclick = (e) => {
+          canvasLinkMode = !canvasLinkMode;
+          canvasLinkSource = null;
+          e.currentTarget.classList.toggle('active', canvasLinkMode);
+          toast(canvasLinkMode ? '接続元のカードをクリックしてください' : '接続モードを終了しました');
+          renderCanvasView();
+        };
+        document.getElementById('canvasExportJsonBtn').onclick = () => {
+          const file = getActiveFile();
+          const sections = parseSections(file.content);
+          const jsonCanvas = {
+            nodes: sections.map((s, idx) => {
+              const p = canvasPositions[`${file.id}_sec_${idx}`] || { x: 40 + idx * 280, y: 40 };
+              return { id: `sec_${idx}`, type: 'text', x: Math.round(p.x), y: Math.round(p.y), width: 250, height: 140, text: `## ${s.title}\n${s.lines.join('\n')}` };
+            }),
+            edges: (canvasCustomEdges[file.id] || []).map((e, i) => ({ id: `edge_${i}`, fromNode: `sec_${e.from}`, toNode: `sec_${e.to}` }))
+          };
+          const blob = new Blob([JSON.stringify(jsonCanvas, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${file.title}.canvas`; a.click();
+          toast('JSON Canvas (.canvas) を書き出しました');
+        };
+
+        document.getElementById('omniBtn').onclick = openOmni;
+        document.getElementById('searchBtn').onclick = openVaultSearch;
+        document.getElementById('closeSearchBtn').onclick = () => document.getElementById('searchModal').classList.remove('open');
+        document.getElementById('vaultSearchInput').addEventListener('input', (e) => renderVaultSearch(e.target.value));
+        document.getElementById('vaultReplaceAllBtn').onclick = () => {
+          const q = document.getElementById('vaultSearchInput').value;
+          const r = document.getElementById('vaultReplaceInput').value;
+          if (!q) return;
+          let count = 0;
+          vault.forEach(f => {
+            if (f.content.includes(q)) {
+              f.content = f.content.split(q).join(r);
+              count++;
+              writeMountedFile(f);
+            }
+          });
+          saveState(); selectFile(activeId); renderVaultSearch(q);
+          toast(`${count}件のファイルで「${q}」を置換しました`);
+        };
+        document.getElementById('pomoBtn').onclick = togglePomodoro;
+
+        // Scroll Sync (Editor <-> Preview)
+        let syncingScroll = false;
+        const previewPane = document.getElementById('previewPane');
+        editor.addEventListener('scroll', () => {
+          if (syncingScroll || verticalMode) return;
+          syncingScroll = true;
+          const ratio = editor.scrollTop / Math.max(1, editor.scrollHeight - editor.clientHeight);
+          previewPane.scrollTop = ratio * (previewPane.scrollHeight - previewPane.clientHeight);
+          setTimeout(() => syncingScroll = false, 30);
+        });
+
+        // Drag & Drop .md or image into editor
+        editor.addEventListener('dragover', (e) => { e.preventDefault(); });
+        editor.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (!f) return;
+          if (/\.(md|markdown|txt)$/i.test(f.name)) {
+            const r = new FileReader();
+            r.onload = () => {
+              const nf = { id: 'drop_' + Date.now(), title: f.name.replace(/\.(md|markdown|txt)$/i, ''), updatedAt: Date.now(), content: String(r.result) };
+              vault.unshift(nf); histories[nf.id] = [{ ts: Date.now(), content: nf.content }];
+              selectFile(nf.id); toast(`「${f.name}」を取り込みました`);
+            };
+            r.readAsText(f);
+          } else if (f.type.startsWith('image/')) {
+            const r = new FileReader();
+            r.onload = () => {
+              updateContent(editor.value + `\n![${f.name}](${r.result})\n`, true);
+              toast(`画像「${f.name}」を埋め込みました`);
+            };
+            r.readAsDataURL(f);
+          }
+        });
+
+        document.getElementById('flashcardBtn').onclick = openFlashcards;
+        document.getElementById('closeFlashcardBtn').onclick = () => document.getElementById('flashcardModal').classList.remove('open');
+        document.getElementById('flashcardBox').onclick = () => { fcFlipped = !fcFlipped; renderFlashcard(); };
+        document.getElementById('fcFlipBtn').onclick = () => { fcFlipped = !fcFlipped; renderFlashcard(); };
+        document.getElementById('fcAgainBtn').onclick = () => { fcFlipped = false; fcIndex = (fcIndex + 1) % fcDeck.length; renderFlashcard(); };
+        document.getElementById('fcNextBtn').onclick = () => { fcFlipped = false; fcIndex = (fcIndex + 1) % fcDeck.length; renderFlashcard(); toast('復習完了！'); };
+
+        document.getElementById('lockNoteBtn').onclick = openCryptoModal;
+        document.getElementById('closeCryptoBtn').onclick = () => document.getElementById('cryptoModal').classList.remove('open');
+        document.getElementById('cryptoExecBtn').onclick = execCrypto;
+
+        document.getElementById('omniInput').addEventListener('input', (e) => renderOmniList(e.target.value));
+        document.getElementById('omniModal').onclick = (e) => { if (e.target.id === 'omniModal') e.currentTarget.classList.remove('open'); };
+
+        document.getElementById('exportBtn').onclick = () => document.getElementById('exportModal').classList.add('open');
+        document.getElementById('closeExportBtn').onclick = () => document.getElementById('exportModal').classList.remove('open');
+        document.getElementById('exportModal').onclick = (e) => { if (e.target.id === 'exportModal') e.currentTarget.classList.remove('open'); };
+
+        document.getElementById('dlMdBtn').onclick = () => {
+          const file = getActiveFile(), blob = new Blob([file.content], { type: 'text/markdown;charset=utf-8' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${file.title}.md`; a.click();
+          toast('.md ファイルを書き出しました');
+        };
+        document.getElementById('dlHtmlBtn').onclick = () => {
+          const file = getActiveFile(), bodyHtml = renderMarkdown(file.content, { zoom: 3 });
+          const full = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${escapeHtml(file.title)}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" /><style>body{max-width:740px;margin:40px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;color:#1f1e1b;}table{border-collapse:collapse;width:100%;}th,td{border:1px solid #ddd;padding:8px;}</style></head><body>${bodyHtml}</body></html>`;
+          const blob = new Blob([full], { type: 'text/html;charset=utf-8' });
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${file.title}.html`; a.click();
+          toast('HTML記事を書き出しました');
+        };
+        document.getElementById('openSlidesBtn').onclick = () => { document.getElementById('exportModal').classList.remove('open'); openSlides(); };
+        document.getElementById('printPdfBtn').onclick = () => { document.getElementById('exportModal').classList.remove('open'); setView('write'); window.print(); };
+
+        document.getElementById('prevSlideBtn').onclick = () => { if (slideIndex > 0) { slideIndex--; renderSlide(); } };
+        document.getElementById('nextSlideBtn').onclick = () => { if (slideIndex < currentSlides.length - 1) { slideIndex++; renderSlide(); } };
+        document.getElementById('closeSlidesBtn').onclick = () => document.getElementById('slidesOverlay').classList.remove('open');
+
+        const canvasView = document.getElementById('viewCanvas');
+        canvasView.onmousedown = (e) => {
+          if (e.target !== canvasView && e.target.id !== 'canvasStage') return;
+          const sx = e.clientX - canvasPan.x, sy = e.clientY - canvasPan.y;
+          const onMove = (ev) => {
+            canvasPan.x = ev.clientX - sx; canvasPan.y = ev.clientY - sy;
+            document.getElementById('canvasStage').style.transform = `translate(${canvasPan.x}px, ${canvasPan.y}px) scale(${canvasPan.scale})`;
+          };
+          const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); };
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+        };
+        document.getElementById('canvasResetBtn').onclick = () => { canvasPan = { x: 40, y: 40, scale: 1 }; renderCanvasView(); };
+        document.getElementById('canvasZoomInBtn').onclick = () => { canvasPan.scale = Math.min(1.8, canvasPan.scale + 0.15); renderCanvasView(); };
+        document.getElementById('canvasZoomOutBtn').onclick = () => { canvasPan.scale = Math.max(0.5, canvasPan.scale - 0.15); renderCanvasView(); };
+
+        document.getElementById('fileImportInput').addEventListener('change', (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const nf = { id: 'imp_' + Date.now(), title: f.name.replace(/\.(md|markdown|txt)$/i, ''), updatedAt: Date.now(), content: String(reader.result) };
+            vault.unshift(nf); histories[nf.id] = [{ ts: Date.now(), content: nf.content }];
+            selectFile(nf.id); toast(`「${f.name}」を読み込みました`);
+          };
+          reader.readAsText(f);
+        });
+
+        document.getElementById('folderFallbackInput').addEventListener('change', async (e) => {
+          const files = Array.from(e.target.files).filter(f => /\.(md|markdown|txt)$/i.test(f.name));
+          if (!files.length) return toast('フォルダ内に .md ファイルが見つかりませんでした');
+          const loaded = await Promise.all(files.map(async (f, idx) => ({
+            id: 'dir_' + idx + '_' + f.name,
+            title: f.name.replace(/\.(md|markdown|txt)$/i, ''),
+            updatedAt: f.lastModified || Date.now(),
+            content: await f.text()
+          })));
+          mountedFolderName = 'ローカル読込 (' + loaded.length + '件)';
+          vault = loaded;
+          vault.forEach(f => { histories[f.id] = [{ ts: f.updatedAt, content: f.content }]; });
+          selectFile(vault[0].id);
+          toast(`ローカルフォルダから ${loaded.length} 件の .md を読み込みました`);
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); openVaultSearch(); }
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openOmni(); }
+          if ((e.metaKey || e.ctrlKey) && e.key === '\\') { e.preventDefault(); document.body.classList.toggle('zen-mode'); }
+          if (e.key === 'Escape') {
+            document.body.classList.remove('zen-mode');
+            document.getElementById('slashMenu').classList.remove('open');
+            document.getElementById('omniModal').classList.remove('open');
+            document.getElementById('historyModal').classList.remove('open');
+            document.getElementById('canvasEditModal').classList.remove('open');
+            document.getElementById('exportModal').classList.remove('open');
+            document.getElementById('slidesOverlay').classList.remove('open');
+          }
+        });
+      }
+
+      loadState();
+      initEvents();
+      selectFile(activeId);
+    })();
+  </script>
+</body>
+</html>
