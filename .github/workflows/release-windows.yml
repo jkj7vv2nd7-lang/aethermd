@@ -1,0 +1,21 @@
+name: Release Windows EXE
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npx electron-builder --win portable --publish never
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.1.0-toc --title "AetherMD Windows版（もくじ機能入り）" --notes "もくじ機能入りの最新版です。ポータブル版はインストール不要で、ダウンロードしてダブルクリックで起動します。Windowsの警告が出たら「詳細情報」→「実行」を押してください。" dist/*.exe || gh release upload v1.1.0-toc dist/*.exe --clobber
