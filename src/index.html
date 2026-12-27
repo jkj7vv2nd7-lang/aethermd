@@ -95,7 +95,7 @@
       outline: 2px solid var(--accent); outline-offset: 1px;
     }
 
-    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; }
+    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
 
     /* Top Bar */
     .topbar {
@@ -108,7 +108,7 @@
     .topbar-left, .topbar-center, .topbar-right { display: flex; align-items: center; gap: 6px; }
     .topbar-left { min-width: 0; flex: 1 1 auto; }
     .topbar-center { flex: 0 0 auto; }
-    .topbar-right { flex: 1 1 auto; min-width: 0; justify-content: flex-end; overflow-x: auto; scrollbar-width: none; }
+    .topbar-right { flex: 1 1 auto; min-width: 0; justify-content: safe flex-end; overflow-x: auto; scrollbar-width: none; gap: 3px; }
     .topbar-right::-webkit-scrollbar { display: none; }
     .brand-badge {
       display: inline-flex; align-items: center; gap: 6px;
@@ -130,8 +130,8 @@
     .doc-title-input:focus { background: var(--bg-elevated); border-color: var(--accent); }
 
     .icon-btn {
-      padding: 6px 8px; font-size: 12.5px; color: var(--text-secondary);
-      border: 1px solid transparent; white-space: nowrap;
+      padding: 5px 6px; font-size: 11.5px; color: var(--text-secondary);
+      border: 1px solid transparent; white-space: nowrap; flex-shrink: 0;
     }
     .icon-btn:hover { background: var(--bg-muted); color: var(--text-primary); }
     .icon-btn.active {
@@ -144,8 +144,8 @@
       border-radius: 8px; gap: 2px; border: 1px solid var(--border-subtle);
     }
     .mode-pill {
-      padding: 4px 10px; font-size: 12px; font-weight: 500;
-      color: var(--text-secondary); border-radius: 6px;
+      padding: 4px 8px; font-size: 11.5px; font-weight: 500;
+      color: var(--text-secondary); border-radius: 6px; white-space: nowrap;
     }
     .mode-pill:hover { color: var(--text-primary); }
     .mode-pill.active {
@@ -646,6 +646,9 @@
     .callout-warning .callout-title, .callout-question .callout-title { color: #b45309; }
     .callout-caution { border-left-color: #dc2626; background: rgba(220, 38, 38, 0.1); }
     .callout-caution .callout-title { color: #b91c1c; }
+    .callout-quote { border-left-color: #64748b; background: rgba(100, 116, 139, 0.1); }
+    .callout-quote .callout-title { color: #475569; }
+    html[data-theme="obsidian"] .callout-quote .callout-title { color: #cbd5e1; }
     html[data-theme="obsidian"] .callout-tip .callout-title, html[data-theme="obsidian"] .callout-success .callout-title { color: #4ade80; }
     html[data-theme="obsidian"] .callout-important .callout-title { color: #c4b5fd; }
     html[data-theme="obsidian"] .callout-warning .callout-title, html[data-theme="obsidian"] .callout-question .callout-title { color: #fbbf24; }
@@ -798,6 +801,66 @@
       display: none;
     }
     .wikilink-menu.open { display: block; }
+
+    /* Graph v2 Controls */
+    .graph-toolbar {
+      position: absolute; top: 12px; left: 12px; right: 12px; z-index: 10;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      pointer-events: none;
+    }
+    .graph-toolbar > * { pointer-events: auto; }
+    .graph-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; font-size: 12px; border-radius: 99px;
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm); cursor: pointer; color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .graph-chip.active { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+    .graph-legend {
+      position: absolute; bottom: 12px; left: 12px; z-index: 10;
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 5px 10px; border-radius: var(--radius-md);
+      background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+      font-size: 11px; color: var(--text-secondary); box-shadow: var(--shadow-sm);
+    }
+    .graph-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+    /* BYOK AI Assistant Card */
+    .ai-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+    .ai-output {
+      margin-top: 8px; padding: 9px 10px; border-radius: var(--radius-sm);
+      background: var(--bg-muted); font-size: 12px; line-height: 1.55;
+      white-space: pre-wrap; max-height: 240px; overflow-y: auto;
+      border: 1px solid var(--border-subtle);
+    }
+    .ai-settings-details summary { cursor: pointer; font-size: 11.5px; color: var(--text-muted); user-select: none; margin-top: 6px; }
+    .ai-settings-details input, .ai-settings-details select {
+      width: 100%; padding: 5px 8px; margin-top: 4px; font-size: 11.5px;
+      border: 1px solid var(--border-subtle); border-radius: 5px; background: var(--bg-surface);
+    }
+
+    /* PDF Reader & Citation Clipper Overlay */
+    .pdf-overlay {
+      position: fixed; inset: 0; z-index: 58; background: var(--bg-app);
+      display: none; flex-direction: column;
+    }
+    .pdf-overlay.open { display: flex; }
+    .pdf-body { flex: 1; display: flex; min-height: 0; overflow: hidden; }
+    .pdf-viewer-pane {
+      flex: 1 1 65%; min-width: 0; background: var(--bg-muted);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pdf-viewer-pane iframe { width: 100%; height: 100%; border: none; background: #fff; }
+    .pdf-clipper-pane {
+      flex: 0 0 340px; max-width: 42vw; background: var(--bg-surface);
+      border-left: 1px solid var(--border-subtle); padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+    }
+    @media (max-width: 820px) {
+      .pdf-body { flex-direction: column; }
+      .pdf-clipper-pane { flex: 0 0 auto; max-width: none; border-left: none; border-top: 1px solid var(--border-subtle); }
+    }
   </style>
 </head>
 <body>
@@ -825,7 +888,8 @@
         <button id="verticalBtn" class="icon-btn" title="縦書きモード切替">縦書き</button>
         <button id="themeBtn" class="icon-btn" title="テーマ切替 (Paper / Obsidian / Light)">Paper</button>
         <button id="zenBtn" class="icon-btn" title="Zen集中モード (Ctrl+\)">Zen</button>
-        <button id="flashcardBtn" class="icon-btn" title="Q::A 暗記カード (Spaced Repetition)">🎓 暗記</button>
+        <button id="flashcardBtn" class="icon-btn" title="Q::A / 穴埋め暗記カード (SM-2間隔反復)">🎓 暗記</button>
+        <button id="pdfReaderBtn" class="icon-btn" title="PDFリーダー＆引用クリッパー">📕 PDF</button>
         <button id="lockNoteBtn" class="icon-btn" title="AES-GCM ローカル暗号化">🔒</button>
         <button id="searchBtn" class="icon-btn" title="横断検索・置換 (Ctrl+Shift+F)">🔍</button>
         <button id="omniBtn" class="icon-btn" title="Omni-Bar (Ctrl+K)">⌘K</button>
@@ -877,7 +941,17 @@
         <div id="viewOutline" class="outline-view" style="display:none;"></div>
         <div id="viewBoard" class="board-view" style="display:none;"></div>
 
-        <div id="viewGraph" class="canvas-view" style="display:none; cursor:pointer;"><canvas id="graphCanvas" style="width:100%;height:100%;display:block;"></canvas></div>
+        <div id="viewGraph" class="canvas-view" style="display:none; cursor:grab;">
+          <div class="graph-toolbar">
+            <button id="graphLocalBtn" class="graph-chip" title="現在ノートと隣接ノートのみ表示">🎯 ローカル</button>
+            <button id="graphTagsBtn" class="graph-chip active" title="タグノードを表示">🏷 タグ</button>
+            <button id="graphOrphansBtn" class="graph-chip active" title="未接続ノードを表示">⚪ 孤立</button>
+            <button id="graphReheatBtn" class="graph-chip" title="物理レイアウトを再計算">↻ 再配置</button>
+            <input id="graphFilterInput" class="base-input" style="padding:4px 10px; border-radius:99px; font-size:12px; width:150px; background:var(--bg-elevated);" placeholder="ノード絞り込み..." />
+          </div>
+          <canvas id="graphCanvas" style="width:100%;height:100%;display:block;"></canvas>
+          <div id="graphLegend" class="graph-legend">ドラッグで移動 · ホイールでズーム · ホバーで関連強調 · クリックで開く</div>
+        </div>
         <div id="viewBase" class="base-view" style="display:none;"></div>
 
         <div id="viewCanvas" class="canvas-view" style="display:none;">
@@ -1043,7 +1117,42 @@
     </div>
   </div>
 
+  <div id="pdfOverlay" class="pdf-overlay">
+    <div class="topbar">
+      <div class="topbar-left">
+        <strong>📕 PDF リーダー＆引用クリッパー</strong>
+        <span id="pdfFileName" style="font-size:12px; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">未選択</span>
+      </div>
+      <div class="topbar-right">
+        <button id="pdfPickBtn" class="primary-sm-btn" style="flex:none;">PDFを開く</button>
+        <button id="closePdfBtn" class="icon-btn">✕ 閉じる</button>
+      </div>
+    </div>
+    <div class="pdf-body">
+      <div id="pdfViewerPane" class="pdf-viewer-pane">
+        <div style="text-align:center; color:var(--text-muted); padding:24px;">
+          <div style="font-size:40px; margin-bottom:8px;">📕</div>
+          <div>右上の「PDFを開く」からローカルの論文・資料 PDF を表示できます。</div>
+          <div style="font-size:12px; margin-top:6px;">完全ローカル動作（サーバーへのアップロードは一切ありません）。</div>
+        </div>
+      </div>
+      <div class="pdf-clipper-pane">
+        <strong style="font-size:13px;">✂️ 現在のノートへ引用を転記</strong>
+        <div style="font-size:11.5px; color:var(--text-muted);">挿入先: <span id="pdfTargetNote">—</span></div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <label style="font-size:12px; color:var(--text-secondary);">ページ</label>
+          <input id="pdfPageInput" class="base-input" type="text" placeholder="例: 12" style="width:80px;" />
+        </div>
+        <textarea id="pdfQuoteInput" class="base-input" style="min-height:110px; resize:vertical; font-family:inherit;" placeholder="PDFからコピーした引用文を貼り付け..."></textarea>
+        <textarea id="pdfMemoInput" class="base-input" style="min-height:70px; resize:vertical; font-family:inherit;" placeholder="自分のメモ・考察（任意）..."></textarea>
+        <button id="pdfInsertQuoteBtn" class="primary-sm-btn" style="flex:none; padding:9px;">> [!QUOTE] としてノートへ挿入</button>
+        <div id="pdfClipHistory" style="font-size:11.5px; color:var(--text-secondary); margin-top:6px;"></div>
+      </div>
+    </div>
+  </div>
+
   <input id="fileImportInput" type="file" accept=".md,.markdown,.txt" style="display:none;" />
+  <input id="pdfImportInput" type="file" accept="application/pdf,.pdf" style="display:none;" />
   <input id="backupImportInput" type="file" accept=".json,application/json" style="display:none;" />
   <input id="folderFallbackInput" type="file" webkitdirectory directory multiple style="display:none;" />
   <div id="toastContainer" class="toast-container"></div>
@@ -1053,6 +1162,7 @@
       const STORAGE_KEY = 'aethermd_vault_v1';
       const SETTINGS_KEY = 'aethermd_settings_v1';
       const SRS_KEY = 'aethermd_srs_v1';
+      const AI_CFG_KEY = 'aethermd_ai_cfg_v1';
 
       const DEFAULT_FILES = [
         {
@@ -1189,6 +1299,26 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
       let baseCalYear = new Date().getFullYear();
       let baseCalMonth = new Date().getMonth();
       let selectedLeftTag = '';
+      let aiCfg = { provider: 'local', apiKey: '', endpoint: 'http://localhost:11434', model: 'llama3.2' };
+      let aiLastOutput = '';
+      let aiBusy = false;
+      let pdfObjectUrl = null;
+      let pdfCurrentName = '';
+      let graphState = {
+        localOnly: false,
+        showTags: true,
+        showOrphans: true,
+        filter: '',
+        panX: 0,
+        panY: 0,
+        scale: 1,
+        nodes: [],
+        edges: [],
+        hoverId: null,
+        rafId: null,
+        alpha: 1,
+        bound: false
+      };
 
       function toast(msg) {
         const c = document.getElementById('toastContainer');
@@ -1215,6 +1345,8 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
           canvasPositions = st.canvasPositions || {};
           canvasCustomEdges = st.canvasCustomEdges || {};
           srsState = JSON.parse(localStorage.getItem(SRS_KEY) || '{}') || {};
+          const savedAi = JSON.parse(localStorage.getItem(AI_CFG_KEY) || 'null');
+          if (savedAi && typeof savedAi === 'object') aiCfg = { ...aiCfg, ...savedAi };
         } catch (e) {
           vault = JSON.parse(JSON.stringify(DEFAULT_FILES));
           activeId = vault[0].id;
@@ -1814,7 +1946,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
             if (coMatch) {
               const cType = coMatch[1].toLowerCase();
               const fold = coMatch[2] || '';
-              const icons = { note: 'ℹ️', info: 'ℹ️', tip: '💡', success: '✅', important: '📌', warning: '⚠️', question: '❓', caution: '🚨', example: '🧪' };
+              const icons = { note: 'ℹ️', info: 'ℹ️', tip: '💡', success: '✅', important: '📌', warning: '⚠️', question: '❓', caution: '🚨', example: '🧪', quote: '❝' };
               const icon = icons[cType] || '📝';
               const cTitle = (coMatch[3] && coMatch[3].trim()) || coMatch[1].toUpperCase();
               const bodyMd = bqLines.slice(1).join('\n').trim();
@@ -2176,6 +2308,103 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         document.getElementById('folderFallbackInput').click();
       }
 
+      function saveAiConfig() {
+        try { localStorage.setItem(AI_CFG_KEY, JSON.stringify(aiCfg)); } catch (e) {}
+      }
+
+      async function runAiAction(mode, customPrompt = '') {
+        if (aiBusy) return;
+        const file = getActiveFile();
+        const noteText = file.content.slice(0, 6000);
+        const promptMap = {
+          summary: `次のMarkdownノートを日本語で簡潔に3行で要約し、最後に最重要ポイントを1行で示してください。\n\n${noteText}`,
+          cards: `次のMarkdownノートから暗記に使える重要問題を3〜5個、必ず「問題 :: 答え」の1行形式で出力してください（余計な前置き不要）。\n\n${noteText}`,
+          polish: `次のMarkdownノートを、構成・分かりやすさ・文体統一の観点で具体的に改善提案してください（日本語）。\n\n${noteText}`,
+          ask: `次のMarkdownノートを踏まえて質問に簡潔に日本語で答えてください。\n質問: ${customPrompt}\n\nノート:\n${noteText}`
+        };
+        const userPrompt = promptMap[mode] || customPrompt;
+
+        // Zero-key local heuristic fallback
+        if (aiCfg.provider === 'local') {
+          const cleanLines = file.content.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('---') && !l.startsWith('<!--') && !l.startsWith('```'));
+          if (mode === 'summary') {
+            const heads = cleanLines.filter(l => /^#{1,3}\s/.test(l)).map(l => l.replace(/^#+\s*/, '')).slice(0, 5);
+            const points = cleanLines.filter(l => !/^#/.test(l) && l.length > 8).slice(0, 3);
+            aiLastOutput = `【ローカル要約（API未設定）】\n${points.map(p => '• ' + p.slice(0, 90)).join('\n') || '本文が少ないため抽出できませんでした。'}\n\n主な見出し: ${heads.join(' / ') || 'なし'}\n※ 下の「AI設定」で Ollama / Gemini / OpenAI を選ぶと本格AI要約が使えます。`;
+          } else if (mode === 'cards') {
+            const heads = cleanLines.filter(l => /^##+\s/.test(l)).map(l => l.replace(/^#+\s*/, ''));
+            const defs = [];
+            for (let k = 0; k < cleanLines.length - 1; k++) {
+              if (/^##+\s/.test(cleanLines[k]) && !/^#/.test(cleanLines[k + 1])) {
+                defs.push(`${cleanLines[k].replace(/^#+\s*/, '')} の要点は？ :: ${cleanLines[k + 1].replace(/^[-*]\s*/, '').slice(0, 80)}`);
+              }
+            }
+            aiLastOutput = defs.length
+              ? defs.slice(0, 5).join('\n')
+              : (heads.slice(0, 3).map(h => `${h} について説明せよ :: （ノート本文を参照して記入）`).join('\n') || '重要な用語 :: ここに解説を記入');
+          } else if (mode === 'polish') {
+            const longN = file.content.split(/[。\n]/).filter(s => s.trim().length > 100 && !s.includes('```')).length;
+            const todoN = (file.content.match(/^- \[ \]/gm) || []).length;
+            const h2N = (file.content.match(/^## /gm) || []).length;
+            aiLastOutput = `【ローカル推敲レポート】\n• 見出し(H2)数: ${h2N}（${h2N < 2 ? '段落を2〜3節に分割すると読みやすくなります' : '良好な構造です'}）\n• 100字超の長文: ${longN}件\n• 未完了タスク: ${todoN}件`;
+          } else {
+            const qWords = customPrompt.toLowerCase().split(/\s+/).filter(Boolean);
+            const hits = cleanLines.filter(l => qWords.some(w => l.toLowerCase().includes(w))).slice(0, 4);
+            aiLastOutput = hits.length
+              ? `【ノート内から関連箇所を抽出】\n${hits.map(h => '• ' + h.slice(0, 120)).join('\n')}`
+              : '一致する記述が見つかりませんでした。「AI設定」で Ollama / Gemini / OpenAI を設定すると自由な質問応答が可能です。';
+          }
+          renderRightSidebar();
+          return;
+        }
+
+        aiBusy = true;
+        aiLastOutput = '⏳ AI が考えています...';
+        renderRightSidebar();
+        try {
+          let text = '';
+          if (aiCfg.provider === 'ollama') {
+            const ep = (aiCfg.endpoint || 'http://localhost:11434').replace(/\/+$/, '');
+            const res = await fetch(`${ep}/api/chat`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ model: aiCfg.model || 'llama3.2', stream: false, messages: [{ role: 'user', content: userPrompt }] })
+            });
+            if (!res.ok) throw new Error('Ollama HTTP ' + res.status);
+            const data = await res.json();
+            text = data.message?.content || data.response || JSON.stringify(data);
+          } else if (aiCfg.provider === 'gemini') {
+            if (!aiCfg.apiKey) throw new Error('Gemini APIキーを設定してください');
+            const model = aiCfg.model || 'gemini-2.5-flash';
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(aiCfg.apiKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: userPrompt }] }] })
+            });
+            if (!res.ok) throw new Error('Gemini HTTP ' + res.status);
+            const data = await res.json();
+            text = data.candidates?.[0]?.content?.parts?.[0]?.text || '応答が空でした';
+          } else if (aiCfg.provider === 'openai') {
+            if (!aiCfg.apiKey) throw new Error('APIキーを設定してください');
+            const ep = (aiCfg.endpoint || 'https://api.openai.com/v1').replace(/\/+$/, '');
+            const res = await fetch(`${ep}/chat/completions`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${aiCfg.apiKey}` },
+              body: JSON.stringify({ model: aiCfg.model || 'gpt-4o-mini', messages: [{ role: 'user', content: userPrompt }] })
+            });
+            if (!res.ok) throw new Error('API HTTP ' + res.status);
+            const data = await res.json();
+            text = data.choices?.[0]?.message?.content || '応答が空でした';
+          }
+          aiLastOutput = text.trim();
+        } catch (err) {
+          aiLastOutput = `⚠️ エラー: ${err.message}\n接続先・APIキー・モデル名を確認してください。`;
+        } finally {
+          aiBusy = false;
+          renderRightSidebar();
+        }
+      }
+
       function renderRightSidebar() {
         const body = document.getElementById('rightSidebarBody');
         const file = getActiveFile();
@@ -2221,6 +2450,34 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
           </div>`;
 
           html += `<div class="margin-card">
+            <div class="margin-card-title"><span>🤖 ローカル / BYOK AI支援</span><span style="font-size:10px; color:var(--text-muted);">${escapeHtml(aiCfg.provider)}</span></div>
+            <div class="ai-actions-grid">
+              <button class="secondary-sm-btn" data-aimode="summary">📝 要約</button>
+              <button class="secondary-sm-btn" data-aimode="cards">🎓 カード生成</button>
+              <button class="secondary-sm-btn" data-aimode="polish">✍️ 推敲提案</button>
+              <button class="secondary-sm-btn" id="aiInsertOutBtn" ${aiLastOutput ? '' : 'disabled'}>＋ 本文へ挿入</button>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <input id="aiAskInput" class="base-input" style="flex:1; min-width:0; padding:5px 8px; font-size:12px;" placeholder="このノートに質問..." />
+              <button id="aiAskBtn" class="primary-sm-btn" style="flex:none; padding:5px 9px;">送信</button>
+            </div>
+            ${aiLastOutput ? `<div class="ai-output">${escapeHtml(aiLastOutput)}</div>` : ''}
+            <details class="ai-settings-details">
+              <summary>⚙ AI接続設定（キーはローカル保存のみ）</summary>
+              <select id="aiProviderSel">
+                <option value="local" ${aiCfg.provider === 'local' ? 'selected' : ''}>オフライン解析（設定不要）</option>
+                <option value="ollama" ${aiCfg.provider === 'ollama' ? 'selected' : ''}>Ollama（ローカルLLM）</option>
+                <option value="gemini" ${aiCfg.provider === 'gemini' ? 'selected' : ''}>Google Gemini API (BYOK)</option>
+                <option value="openai" ${aiCfg.provider === 'openai' ? 'selected' : ''}>OpenAI互換 API (BYOK)</option>
+              </select>
+              <input id="aiModelIn" placeholder="モデル名 (例: llama3.2 / gemini-2.5-flash)" value="${escapeHtml(aiCfg.model || '')}" />
+              <input id="aiEndpointIn" placeholder="Endpoint (Ollama/OpenAI互換用)" value="${escapeHtml(aiCfg.endpoint || '')}" />
+              <input id="aiKeyIn" type="password" placeholder="APIキー (Gemini/OpenAI用)" value="${escapeHtml(aiCfg.apiKey || '')}" />
+              <button id="aiSaveCfgBtn" class="secondary-sm-btn" style="width:100%; margin-top:6px;">設定を保存</button>
+            </details>
+          </div>`;
+
+          html += `<div class="margin-card">
             <div class="margin-card-title"><span>📚 関連する知識</span></div>
             ${related.length ? related.map(r => `<div style="margin-bottom:6px;">
               <a class="wikilink" onclick="window.__openNoteByTitle('${escapeHtml(r.f.title)}')">${escapeHtml(r.f.title)}</a>
@@ -2235,6 +2492,32 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
               toast(`「${t}」を双方向リンク化しました`);
             };
           });
+          body.querySelectorAll('[data-aimode]').forEach(btn => {
+            btn.onclick = () => runAiAction(btn.dataset.aimode);
+          });
+          const aiAskBtn = document.getElementById('aiAskBtn');
+          const aiAskIn = document.getElementById('aiAskInput');
+          if (aiAskBtn && aiAskIn) {
+            const sendAsk = () => { const q = aiAskIn.value.trim(); if (q) runAiAction('ask', q); };
+            aiAskBtn.onclick = sendAsk;
+            aiAskIn.onkeydown = (e) => { if (e.key === 'Enter') sendAsk(); };
+          }
+          const aiInsBtn = document.getElementById('aiInsertOutBtn');
+          if (aiInsBtn) aiInsBtn.onclick = () => {
+            if (!aiLastOutput) return;
+            updateContent(file.content + `\n\n> [!INFO] AIメモ\n${aiLastOutput.split('\n').map(l => '> ' + l).join('\n')}\n`, true);
+            toast('AI出力を本文へ挿入しました');
+          };
+          const aiSaveBtn = document.getElementById('aiSaveCfgBtn');
+          if (aiSaveBtn) aiSaveBtn.onclick = () => {
+            aiCfg.provider = document.getElementById('aiProviderSel').value;
+            aiCfg.model = document.getElementById('aiModelIn').value.trim();
+            aiCfg.endpoint = document.getElementById('aiEndpointIn').value.trim();
+            aiCfg.apiKey = document.getElementById('aiKeyIn').value.trim();
+            saveAiConfig();
+            toast('AI設定をローカル保存しました');
+            renderRightSidebar();
+          };
         } else if (rightTab === 'pin') {
           if (!pinnedItems.length) {
             body.innerHTML = '<div class="margin-card"><div class="margin-card-title"><span>📌 2ペインピン留め読書</span></div><p style="color:var(--text-muted); margin:0;">本文中のコードブロックやMermaid図解の「📌 ピン留め」を押すと、ここに固定表示されます。</p></div>';
@@ -2580,6 +2863,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         { label: '🎨 モード切替: Canvas (空間思考)', action: () => setView('canvas') },
         { label: '🕸 モード切替: Graph (ナレッジグラフ)', action: () => setView('graph') },
         { label: '🗄 モード切替: Base (DB / タスク / カレンダー)', action: () => setView('base') },
+        { label: '📕 PDF リーダー＆引用クリッパーを開く', action: () => openPdfOverlay() },
         { label: '💾 全データ JSON バックアップを保存', action: () => document.getElementById('backupJsonBtn')?.click() },
         { label: '✅ 未完了タスクだけを別ノートに抽出', action: () => {
           const file = getActiveFile();
@@ -2639,62 +2923,317 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
       }
 
 
-      // 5th View: Interactive Knowledge Graph
+      // 5th View: Force-Directed Knowledge Graph v2 (clusters, local mode, hover highlight, pan/zoom/drag)
+      const GRAPH_PALETTE = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#dc2626', '#4f46e5'];
+      function stopGraphLoop() {
+        if (graphState.rafId) { cancelAnimationFrame(graphState.rafId); graphState.rafId = null; }
+      }
       function renderGraphView() {
+        stopGraphLoop();
         const cvs = document.getElementById('graphCanvas');
         const wrap = document.getElementById('viewGraph');
-        if (!cvs || !wrap) return;
+        if (!cvs || !wrap || currentView !== 'graph') return;
         const w = wrap.clientWidth || 700, h = wrap.clientHeight || 480;
-        cvs.width = w * (window.devicePixelRatio || 1);
-        cvs.height = h * (window.devicePixelRatio || 1);
-        const ctx = cvs.getContext('2d');
-        ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+        const dpr = window.devicePixelRatio || 1;
+        cvs.width = w * dpr;
+        cvs.height = h * dpr;
 
-        const nodes = vault.map((f, idx) => {
+        const prevPos = new Map(graphState.nodes.map(n => [n.id, { x: n.x, y: n.y }]));
+        const noteNodes = [];
+        const tagSet = new Map();
+        const edges = [];
+        const clusterColors = new Map();
+        const colorFor = (grp) => {
+          if (!clusterColors.has(grp)) clusterColors.set(grp, GRAPH_PALETTE[clusterColors.size % GRAPH_PALETTE.length]);
+          return clusterColors.get(grp);
+        };
+
+        vault.forEach((f, idx) => {
+          const tags = Array.from(new Set((f.content.match(/(?:^|\s)(#[^\s#<]+)/g) || []).map(t => t.trim()).filter(t => t && !/^#+$/.test(t))));
+          const grp = tags[0] || '未分類';
           const angle = (idx / Math.max(1, vault.length)) * Math.PI * 2;
-          const r = Math.min(w, h) * 0.28;
-          return { id: f.id, title: f.title, x: w / 2 + Math.cos(angle) * r, y: h / 2 + Math.sin(angle) * r, active: f.id === activeId };
+          const prev = prevPos.get(f.id);
+          noteNodes.push({
+            id: f.id,
+            title: f.title,
+            kind: 'note',
+            group: grp,
+            color: colorFor(grp),
+            active: f.id === activeId,
+            degree: 0,
+            x: prev ? prev.x : Math.cos(angle) * 140,
+            y: prev ? prev.y : Math.sin(angle) * 120,
+            vx: 0, vy: 0
+          });
+          tags.forEach(t => {
+            if (!tagSet.has(t)) tagSet.set(t, []);
+            tagSet.get(t).push(f.id);
+          });
         });
 
-        const edges = [];
+        // Note -> Note links
         vault.forEach(f => {
           vault.forEach(target => {
             if (f.id !== target.id && (f.content.includes(`[[${target.title}]]`) || f.content.includes(`![[${target.title}]]`))) {
-              edges.push([f.id, target.id]);
+              edges.push({ source: f.id, target: target.id, kind: 'link' });
             }
           });
         });
 
-        const style = getComputedStyle(document.documentElement);
-        const accent = style.getPropertyValue('--accent').trim() || '#2563eb';
-        const ink = style.getPropertyValue('--text-primary').trim() || '#1f1e1b';
-        const muted = style.getPropertyValue('--border-strong').trim() || '#ccc';
-        const bg = style.getPropertyValue('--bg-elevated').trim() || '#fff';
+        const allNodes = [...noteNodes];
+        if (graphState.showTags) {
+          let ti = 0;
+          tagSet.forEach((fids, tag) => {
+            const tid = 'tag:' + tag;
+            const prev = prevPos.get(tid);
+            const ang = (ti++ / Math.max(1, tagSet.size)) * Math.PI * 2 + 0.3;
+            allNodes.push({
+              id: tid,
+              title: tag,
+              kind: 'tag',
+              group: tag,
+              color: colorFor(tag),
+              active: false,
+              degree: fids.length,
+              x: prev ? prev.x : Math.cos(ang) * 210,
+              y: prev ? prev.y : Math.sin(ang) * 175,
+              vx: 0, vy: 0
+            });
+            fids.forEach(fid => edges.push({ source: fid, target: tid, kind: 'tag' }));
+          });
+        }
 
-        ctx.clearRect(0, 0, w, h);
-        edges.forEach(([aId, bId]) => {
-          const a = nodes.find(n => n.id === aId), b = nodes.find(n => n.id === bId);
-          if (!a || !b) return;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = muted; ctx.lineWidth = 1.5; ctx.stroke();
+        // Degree counting
+        const degMap = new Map();
+        edges.forEach(e => {
+          degMap.set(e.source, (degMap.get(e.source) || 0) + 1);
+          degMap.set(e.target, (degMap.get(e.target) || 0) + 1);
         });
+        allNodes.forEach(n => { n.degree = degMap.get(n.id) || 0; });
 
-        nodes.forEach(n => {
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, n.active ? 18 : 13, 0, Math.PI * 2);
-          ctx.fillStyle = n.active ? accent : bg;
-          ctx.fill();
-          ctx.lineWidth = 2; ctx.strokeStyle = accent; ctx.stroke();
-          ctx.fillStyle = ink; ctx.font = '12px Inter, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(n.title.slice(0, 18), n.x, n.y + 30);
-        });
+        // Local 1-hop / orphan / text filtering
+        let keep = new Set(allNodes.map(n => n.id));
+        if (graphState.localOnly) {
+          const near = new Set([activeId]);
+          edges.forEach(e => {
+            if (e.source === activeId) near.add(e.target);
+            if (e.target === activeId) near.add(e.source);
+          });
+          keep = near;
+        }
+        if (!graphState.showOrphans) {
+          allNodes.forEach(n => { if (n.kind === 'note' && !n.active && n.degree === 0) keep.delete(n.id); });
+        }
+        const fq = graphState.filter.trim().toLowerCase();
+        if (fq) {
+          const matched = new Set(allNodes.filter(n => n.title.toLowerCase().includes(fq)).map(n => n.id));
+          edges.forEach(e => {
+            if (matched.has(e.source)) matched.add(e.target);
+            if (matched.has(e.target)) matched.add(e.source);
+          });
+          keep = new Set([...keep].filter(id => matched.has(id)));
+        }
 
-        cvs.onclick = (e) => {
-          const rect = cvs.getBoundingClientRect();
-          const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-          const hit = nodes.find(n => Math.hypot(n.x - mx, n.y - my) < 22);
-          if (hit) { selectFile(hit.id); setView('write'); toast(`「${hit.title}」を開きました`); }
-        };
+        graphState.nodes = allNodes.filter(n => keep.has(n.id));
+        const keptSet = new Set(graphState.nodes.map(n => n.id));
+        graphState.edges = edges.filter(e => keptSet.has(e.source) && keptSet.has(e.target));
+        graphState.alpha = 1.0;
+
+        // Update legend with cluster swatches
+        const leg = document.getElementById('graphLegend');
+        if (leg) {
+          const swatches = Array.from(clusterColors.entries()).slice(0, 6).map(([g, col]) =>
+            `<span><i class="graph-dot" style="background:${col};"></i>${escapeHtml(g)}</span>`
+          ).join('');
+          leg.innerHTML = swatches + `<span style="opacity:0.75; margin-left:6px;">${graphState.nodes.filter(n => n.kind === 'note').length}ノート · ${graphState.edges.filter(e => e.kind === 'link').length}リンク · ドラッグ/ズーム/ホバー対応</span>`;
+        }
+
+        const ctx = cvs.getContext('2d');
+        const nodeById = new Map(graphState.nodes.map(n => [n.id, n]));
+
+        function neighborsOf(id) {
+          const set = new Set([id]);
+          graphState.edges.forEach(e => {
+            if (e.source === id) set.add(e.target);
+            if (e.target === id) set.add(e.source);
+          });
+          return set;
+        }
+
+        function draw() {
+          const style = getComputedStyle(document.documentElement);
+          const ink = style.getPropertyValue('--text-primary').trim() || '#1f1e1b';
+          const muted = style.getPropertyValue('--border-strong').trim() || '#ccc';
+          const bg = style.getPropertyValue('--bg-elevated').trim() || '#fff';
+
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, w, h);
+          ctx.translate(w / 2 + graphState.panX, h / 2 + graphState.panY);
+          ctx.scale(graphState.scale, graphState.scale);
+
+          const hoverSet = graphState.hoverId ? neighborsOf(graphState.hoverId) : null;
+
+          graphState.edges.forEach(e => {
+            const a = nodeById.get(e.source), b = nodeById.get(e.target);
+            if (!a || !b) return;
+            const hi = !hoverSet || (e.source === graphState.hoverId || e.target === graphState.hoverId);
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = hi && hoverSet ? a.color : muted;
+            ctx.globalAlpha = hi ? (e.kind === 'tag' ? 0.35 : 0.72) : 0.08;
+            ctx.lineWidth = hi && hoverSet ? 2.1 : (e.kind === 'tag' ? 1 : 1.5);
+            if (e.kind === 'tag') ctx.setLineDash([4, 3]); else ctx.setLineDash([]);
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+
+          graphState.nodes.forEach(n => {
+            const hi = !hoverSet || hoverSet.has(n.id);
+            ctx.globalAlpha = hi ? 1 : 0.18;
+            const r = n.kind === 'tag' ? 7 : Math.min(24, Math.max(10, 10 + n.degree * 2.2));
+            ctx.beginPath();
+            if (n.kind === 'tag') {
+              ctx.rect(n.x - r, n.y - r, r * 2, r * 2);
+              ctx.fillStyle = n.color;
+              ctx.fill();
+            } else {
+              ctx.arc(n.x, n.y, n.active ? r + 3 : r, 0, Math.PI * 2);
+              ctx.fillStyle = n.active ? n.color : bg;
+              ctx.fill();
+              ctx.lineWidth = n.active || graphState.hoverId === n.id ? 3 : 2;
+              ctx.strokeStyle = n.color;
+              ctx.stroke();
+            }
+            ctx.fillStyle = ink;
+            ctx.font = n.kind === 'tag' ? '10.5px Inter, sans-serif' : (n.active ? 'bold 12px Inter, sans-serif' : '11.5px Inter, sans-serif');
+            ctx.textAlign = 'center';
+            ctx.fillText(n.title.slice(0, 20), n.x, n.y + r + 14);
+          });
+          ctx.globalAlpha = 1;
+        }
+
+        function tick() {
+          if (currentView !== 'graph') { stopGraphLoop(); return; }
+          const ns = graphState.nodes;
+          if (graphState.alpha > 0.015) {
+            for (let i = 0; i < ns.length; i++) {
+              for (let j = i + 1; j < ns.length; j++) {
+                const a = ns[i], b = ns[j];
+                let dx = b.x - a.x, dy = b.y - a.y;
+                const d2 = dx * dx + dy * dy + 0.01;
+                const d = Math.sqrt(d2);
+                const rep = 4200 / d2;
+                const fx = (dx / d) * rep, fy = (dy / d) * rep;
+                a.vx -= fx * graphState.alpha; a.vy -= fy * graphState.alpha;
+                b.vx += fx * graphState.alpha; b.vy += fy * graphState.alpha;
+              }
+            }
+            graphState.edges.forEach(e => {
+              const a = nodeById.get(e.source), b = nodeById.get(e.target);
+              if (!a || !b) return;
+              const targetLen = e.kind === 'tag' ? 95 : 130;
+              const dx = b.x - a.x, dy = b.y - a.y;
+              const d = Math.sqrt(dx * dx + dy * dy) || 1;
+              const f = (d - targetLen) * 0.035 * graphState.alpha;
+              const fx = (dx / d) * f, fy = (dy / d) * f;
+              a.vx += fx; a.vy += fy;
+              b.vx -= fx; b.vy -= fy;
+            });
+            ns.forEach(n => {
+              if (n.dragging) return;
+              n.vx += (-n.x) * 0.008 * graphState.alpha;
+              n.vy += (-n.y) * 0.008 * graphState.alpha;
+              n.vx *= 0.82; n.vy *= 0.82;
+              n.x += n.vx; n.y += n.vy;
+            });
+            graphState.alpha *= 0.985;
+          }
+          draw();
+          if (graphState.alpha > 0.015) graphState.rafId = requestAnimationFrame(tick);
+          else graphState.rafId = null;
+        }
+        tick();
+
+        if (!graphState.bound) {
+          graphState.bound = true;
+          let dragNode = null, panning = false, moved = false, lastX = 0, lastY = 0;
+          const toWorld = (e) => {
+            const rect = cvs.getBoundingClientRect();
+            return {
+              x: (e.clientX - rect.left - (rect.width / 2) - graphState.panX) / graphState.scale,
+              y: (e.clientY - rect.top - (rect.height / 2) - graphState.panY) / graphState.scale
+            };
+          };
+          const hitTest = (wx, wy) => graphState.nodes.find(n => Math.hypot(n.x - wx, n.y - wy) < (n.kind === 'tag' ? 12 : 22));
+
+          cvs.addEventListener('mousedown', (e) => {
+            const wp = toWorld(e);
+            const hit = hitTest(wp.x, wp.y);
+            moved = false; lastX = e.clientX; lastY = e.clientY;
+            if (hit) { dragNode = hit; dragNode.dragging = true; cvs.style.cursor = 'grabbing'; }
+            else { panning = true; cvs.style.cursor = 'grabbing'; }
+          });
+          window.addEventListener('mousemove', (e) => {
+            if (currentView !== 'graph') return;
+            if (dragNode) {
+              moved = true;
+              const wp = toWorld(e);
+              dragNode.x = wp.x; dragNode.y = wp.y;
+              graphState.alpha = Math.max(graphState.alpha, 0.25);
+              if (!graphState.rafId) renderGraphView();
+              return;
+            }
+            if (panning) {
+              moved = true;
+              graphState.panX += (e.clientX - lastX);
+              graphState.panY += (e.clientY - lastY);
+              lastX = e.clientX; lastY = e.clientY;
+              draw();
+              return;
+            }
+            const wp = toWorld(e);
+            const hit = hitTest(wp.x, wp.y);
+            const nextHover = hit ? hit.id : null;
+            if (nextHover !== graphState.hoverId) {
+              graphState.hoverId = nextHover;
+              cvs.style.cursor = hit ? 'pointer' : 'grab';
+              draw();
+            }
+          });
+          window.addEventListener('mouseup', () => {
+            if (dragNode) {
+              if (!moved) {
+                if (dragNode.kind === 'note') {
+                  selectFile(dragNode.id); setView('write'); toast(`「${dragNode.title}」を開きました`);
+                } else {
+                  selectedLeftTag = dragNode.title;
+                  leftTab = 'tags';
+                  document.querySelectorAll('[data-ltab]').forEach(t => t.classList.toggle('active', t.dataset.ltab === 'tags'));
+                  renderLeftSidebar();
+                  toast(`タグ ${dragNode.title} を表示しました`);
+                }
+              }
+              dragNode.dragging = false;
+              dragNode = null;
+            }
+            panning = false;
+            cvs.style.cursor = 'grab';
+          });
+          cvs.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const factor = e.deltaY < 0 ? 1.1 : 0.91;
+            graphState.scale = Math.min(2.6, Math.max(0.35, graphState.scale * factor));
+            draw();
+          }, { passive: false });
+        }
+      }
+
+      // PDF Reader & Citation Clipper
+      function openPdfOverlay() {
+        const file = getActiveFile();
+        document.getElementById('pdfTargetNote').textContent = file.title;
+        document.getElementById('pdfOverlay').classList.add('open');
       }
 
       // Pomodoro Focus Timer
@@ -3575,6 +4114,67 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
           }
         });
 
+        document.getElementById('pdfReaderBtn').onclick = openPdfOverlay;
+        document.getElementById('closePdfBtn').onclick = () => document.getElementById('pdfOverlay').classList.remove('open');
+        document.getElementById('pdfPickBtn').onclick = () => document.getElementById('pdfImportInput').click();
+        document.getElementById('pdfImportInput').addEventListener('change', (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          if (pdfObjectUrl) URL.revokeObjectURL(pdfObjectUrl);
+          pdfObjectUrl = URL.createObjectURL(f);
+          pdfCurrentName = f.name;
+          document.getElementById('pdfFileName').textContent = f.name;
+          document.getElementById('pdfViewerPane').innerHTML = `<iframe src="${pdfObjectUrl}" title="${escapeHtml(f.name)}"></iframe>`;
+          toast(`PDF「${f.name}」を開きました`);
+          e.target.value = '';
+        });
+        document.getElementById('pdfInsertQuoteBtn').onclick = () => {
+          const q = document.getElementById('pdfQuoteInput').value.trim();
+          const memo = document.getElementById('pdfMemoInput').value.trim();
+          const page = document.getElementById('pdfPageInput').value.trim();
+          if (!q && !memo) return toast('引用文またはメモを入力してください');
+          const srcLabel = `${pdfCurrentName || 'PDF'}${page ? ' (p.' + page + ')' : ''}`;
+          const lines = [`> [!QUOTE] ${srcLabel}`];
+          if (q) q.split('\n').forEach(l => lines.push('> ' + l));
+          if (q && memo) lines.push('>');
+          if (memo) memo.split('\n').forEach(l => lines.push('> **メモ:** ' + l));
+          const file = getActiveFile();
+          updateContent(file.content + '\n\n' + lines.join('\n') + '\n', true);
+          const hist = document.getElementById('pdfClipHistory');
+          const item = document.createElement('div');
+          item.className = 'backlink-ctx';
+          item.textContent = `✓ ${srcLabel}: ${(q || memo).slice(0, 60)}`;
+          hist.prepend(item);
+          document.getElementById('pdfQuoteInput').value = '';
+          document.getElementById('pdfMemoInput').value = '';
+          toast('引用を現在ノートへ挿入しました');
+        };
+
+        // Graph v2 toolbar controls
+        document.getElementById('graphLocalBtn').onclick = (e) => {
+          graphState.localOnly = !graphState.localOnly;
+          e.currentTarget.classList.toggle('active', graphState.localOnly);
+          renderGraphView();
+        };
+        document.getElementById('graphTagsBtn').onclick = (e) => {
+          graphState.showTags = !graphState.showTags;
+          e.currentTarget.classList.toggle('active', graphState.showTags);
+          renderGraphView();
+        };
+        document.getElementById('graphOrphansBtn').onclick = (e) => {
+          graphState.showOrphans = !graphState.showOrphans;
+          e.currentTarget.classList.toggle('active', graphState.showOrphans);
+          renderGraphView();
+        };
+        document.getElementById('graphReheatBtn').onclick = () => {
+          graphState.panX = 0; graphState.panY = 0; graphState.scale = 1;
+          graphState.nodes = [];
+          renderGraphView();
+        };
+        document.getElementById('graphFilterInput').oninput = (e) => {
+          graphState.filter = e.target.value;
+          renderGraphView();
+        };
+
         document.getElementById('flashcardBtn').onclick = openFlashcards;
         document.getElementById('closeFlashcardBtn').onclick = () => document.getElementById('flashcardModal').classList.remove('open');
         document.getElementById('flashcardModal').onclick = (e) => { if (e.target.id === 'flashcardModal') e.currentTarget.classList.remove('open'); };
@@ -3730,6 +4330,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
             document.getElementById('canvasEditModal').classList.remove('open');
             document.getElementById('exportModal').classList.remove('open');
             document.getElementById('slidesOverlay').classList.remove('open');
+            document.getElementById('pdfOverlay').classList.remove('open');
             document.getElementById('searchModal').classList.remove('open');
             document.getElementById('flashcardModal').classList.remove('open');
             document.getElementById('cryptoModal').classList.remove('open');
