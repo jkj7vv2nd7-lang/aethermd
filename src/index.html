@@ -106,8 +106,10 @@
       z-index: 20;
     }
     .topbar-left, .topbar-center, .topbar-right { display: flex; align-items: center; gap: 6px; }
-    .topbar-left { min-width: 0; flex: 1; }
-    .topbar-right { flex: 1; justify-content: flex-end; }
+    .topbar-left { min-width: 0; flex: 1 1 auto; }
+    .topbar-center { flex: 0 0 auto; }
+    .topbar-right { flex: 1 1 auto; min-width: 0; justify-content: flex-end; overflow-x: auto; scrollbar-width: none; }
+    .topbar-right::-webkit-scrollbar { display: none; }
     .brand-badge {
       display: inline-flex; align-items: center; gap: 6px;
       font-weight: 700; font-size: 13px; letter-spacing: -0.02em;
@@ -616,6 +618,186 @@
       border-radius: var(--radius-lg); background: var(--bg-surface);
       cursor: pointer; margin: 12px 0; font-size: 16px;
     }
+
+    /* Callouts (GitHub / Obsidian style, collapsible supported) */
+    .callout {
+      margin: 14px 0; padding: 12px 16px;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      background: var(--accent-soft);
+      font-size: 0.94em;
+    }
+    .callout-title {
+      display: flex; align-items: center; gap: 6px;
+      font-weight: 700; margin-bottom: 4px; color: var(--accent-text);
+      list-style: none;
+    }
+    details.callout > summary.callout-title { cursor: pointer; user-select: none; margin-bottom: 0; }
+    details.callout[open] > summary.callout-title { margin-bottom: 6px; }
+    details.callout > summary.callout-title::after { content: '▸'; margin-left: auto; font-size: 11px; opacity: 0.7; }
+    details.callout[open] > summary.callout-title::after { content: '▾'; }
+    .callout-body > p:first-child { margin-top: 0; }
+    .callout-body > p:last-child { margin-bottom: 0; }
+    .callout-tip, .callout-success { border-left-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+    .callout-tip .callout-title, .callout-success .callout-title { color: #15803d; }
+    .callout-important { border-left-color: #7c3aed; background: rgba(124, 58, 237, 0.1); }
+    .callout-important .callout-title { color: #6d28d9; }
+    .callout-warning, .callout-question { border-left-color: #d97706; background: rgba(217, 119, 6, 0.11); }
+    .callout-warning .callout-title, .callout-question .callout-title { color: #b45309; }
+    .callout-caution { border-left-color: #dc2626; background: rgba(220, 38, 38, 0.1); }
+    .callout-caution .callout-title { color: #b91c1c; }
+    html[data-theme="obsidian"] .callout-tip .callout-title, html[data-theme="obsidian"] .callout-success .callout-title { color: #4ade80; }
+    html[data-theme="obsidian"] .callout-important .callout-title { color: #c4b5fd; }
+    html[data-theme="obsidian"] .callout-warning .callout-title, html[data-theme="obsidian"] .callout-question .callout-title { color: #fbbf24; }
+    html[data-theme="obsidian"] .callout-caution .callout-title { color: #f87171; }
+    .md-render mark { background: rgba(250, 204, 21, 0.42); color: inherit; padding: 0 3px; border-radius: 3px; }
+    html[data-theme="obsidian"] .md-render mark { background: rgba(250, 204, 21, 0.28); }
+    .md-render del { opacity: 0.65; }
+    .cloze-blank { display: inline-block; padding: 1px 10px; border-radius: 5px; background: var(--accent-soft); color: var(--accent-text); font-weight: 700; border: 1px dashed var(--accent); }
+    .cloze-reveal { display: inline-block; padding: 1px 8px; border-radius: 5px; background: rgba(22, 163, 74, 0.15); color: var(--success); font-weight: 700; }
+
+    /* Embedded Query Block */
+    .query-box {
+      margin: 14px 0; border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); background: var(--bg-surface);
+      overflow-x: auto; font-size: 13px;
+    }
+    .query-box-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 6px 12px; background: var(--bg-muted);
+      font-size: 11.5px; color: var(--text-secondary); font-weight: 600;
+    }
+    .query-box table { margin: 0; font-size: 12.5px; width: 100%; }
+    .query-box th, .query-box td { border-left: none; border-right: none; padding: 6px 10px; white-space: nowrap; }
+
+    /* Base View (Database / Cards / Tasks / Calendar) */
+    .base-view {
+      height: 100%; overflow: auto; padding: 22px 26px;
+      background: var(--bg-app);
+    }
+    .base-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .base-subtabs {
+      display: inline-flex; background: var(--bg-muted); padding: 3px;
+      border-radius: var(--radius-md); gap: 2px; border: 1px solid var(--border-subtle);
+    }
+    .base-subtab {
+      padding: 5px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 500;
+      color: var(--text-secondary); background: transparent; border: none; cursor: pointer;
+      white-space: nowrap;
+    }
+    .base-subtab.active { background: var(--bg-elevated); color: var(--text-primary); box-shadow: var(--shadow-sm); }
+    .base-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px; margin-bottom: 14px;
+    }
+    .base-stat-card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 10px 14px;
+    }
+    .base-stat-val { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+    .base-stat-lbl { font-size: 11px; color: var(--text-muted); }
+    .base-toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;
+    }
+    .base-input, .base-select {
+      padding: 6px 10px; border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); background: var(--bg-surface);
+      font-size: 12.5px; color: var(--text-primary);
+    }
+    .base-table-wrap {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); overflow: auto;
+    }
+    .base-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .base-table th {
+      text-align: left; padding: 9px 12px; background: var(--bg-muted);
+      border-bottom: 1px solid var(--border-subtle); color: var(--text-secondary);
+      cursor: pointer; user-select: none; white-space: nowrap;
+    }
+    .base-table th:hover { color: var(--text-primary); }
+    .base-table td {
+      padding: 8px 12px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle;
+    }
+    .base-table tr:last-child td { border-bottom: none; }
+    .base-table tr:hover td { background: var(--bg-hover); }
+    .base-cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px;
+    }
+    .base-card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); padding: 14px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 8px; transition: border-color 0.15s, transform 0.15s;
+    }
+    .base-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .base-card-title { font-weight: 700; font-size: 14px; }
+    .base-card-excerpt { font-size: 12px; color: var(--text-secondary); line-height: 1.5; max-height: 54px; overflow: hidden; }
+    .base-progress { height: 5px; background: var(--bg-muted); border-radius: 99px; overflow: hidden; }
+    .base-progress-bar { height: 100%; background: var(--success); }
+    .status-chip {
+      display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600;
+      background: var(--bg-muted); color: var(--text-secondary);
+    }
+    .status-chip[data-st="進行中"] { background: var(--accent-soft); color: var(--accent-text); }
+    .status-chip[data-st="完了"] { background: rgba(22, 163, 74, 0.14); color: var(--success); }
+    .status-chip[data-st="保留"] { background: rgba(217, 119, 6, 0.14); color: var(--warning); }
+    .base-task-row {
+      display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); margin-bottom: 6px; font-size: 13px;
+    }
+    .base-task-row.done span.task-text { text-decoration: line-through; color: var(--text-muted); }
+    .base-cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+    }
+    .base-cal-dow { text-align: center; font-size: 11.5px; color: var(--text-muted); font-weight: 600; padding: 4px; }
+    .base-cal-day {
+      min-height: 76px; background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm); padding: 6px; cursor: pointer; display: flex; flex-direction: column; gap: 3px;
+    }
+    .base-cal-day:hover { border-color: var(--accent); }
+    .base-cal-day.today { border-color: var(--accent); background: var(--accent-soft); }
+    .base-cal-day.muted { opacity: 0.45; }
+    .base-cal-note-pill {
+      font-size: 10.5px; padding: 1px 5px; border-radius: 4px;
+      background: var(--bg-muted); color: var(--text-primary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Interactive Tag Accordion & Backlink Context */
+    .tag-group-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px; border-radius: var(--radius-sm); cursor: pointer;
+    }
+    .tag-group-row:hover, .tag-group-row.active { background: var(--bg-hover); }
+    .tag-notes-sub { margin: 2px 0 6px 12px; border-left: 2px solid var(--border-subtle); padding-left: 6px; }
+    .backlink-ctx {
+      font-size: 11.5px; color: var(--text-secondary); margin-top: 2px;
+      padding: 4px 6px; border-radius: 4px; background: var(--bg-muted);
+      line-height: 1.45; word-break: break-word;
+    }
+    .srs-btn-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .srs-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 8px 6px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+      background: var(--bg-surface); cursor: pointer; font-size: 12px; font-weight: 600;
+    }
+    .srs-btn:hover { border-color: var(--accent); background: var(--bg-hover); }
+    .srs-btn span { font-size: 10.5px; color: var(--text-muted); font-weight: 400; }
+    .srs-btn.again { color: var(--danger); }
+    .srs-btn.hard { color: var(--warning); }
+    .srs-btn.good { color: var(--accent-text); }
+    .srs-btn.easy { color: var(--success); }
+    .wikilink-menu {
+      position: absolute; bottom: 48px; left: 16px; z-index: 25;
+      width: min(320px, calc(100% - 32px)); max-height: 220px; overflow-y: auto;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); box-shadow: var(--shadow-lg); padding: 4px;
+      display: none;
+    }
+    .wikilink-menu.open { display: block; }
   </style>
 </head>
 <body>
@@ -634,6 +816,7 @@
           <button class="mode-pill" data-view="board">Board</button>
           <button class="mode-pill" data-view="canvas">Canvas</button>
           <button class="mode-pill" data-view="graph">Graph</button>
+          <button class="mode-pill" data-view="base">Base</button>
         </div>
       </div>
 
@@ -684,6 +867,7 @@
             </div>
             <textarea id="mdEditor" class="md-textarea" spellcheck="false" placeholder="ここにMarkdownを入力... (行頭で / を押すとスラッシュコマンド)"></textarea>
             <div id="slashMenu" class="slash-menu"></div>
+            <div id="wikilinkMenu" class="wikilink-menu"></div>
           </section>
           <section id="previewPane" class="preview-pane">
             <div id="previewContent" class="preview-inner md-render"></div>
@@ -694,6 +878,7 @@
         <div id="viewBoard" class="board-view" style="display:none;"></div>
 
         <div id="viewGraph" class="canvas-view" style="display:none; cursor:pointer;"><canvas id="graphCanvas" style="width:100%;height:100%;display:block;"></canvas></div>
+        <div id="viewBase" class="base-view" style="display:none;"></div>
 
         <div id="viewCanvas" class="canvas-view" style="display:none;">
           <div id="canvasStage" class="canvas-stage">
@@ -788,6 +973,8 @@
         <button id="dlHtmlBtn" class="secondary-sm-btn" style="padding:12px; justify-content:flex-start;">🌐 単体HTML記事として保存</button>
         <button id="openSlidesBtn" class="secondary-sm-btn" style="padding:12px; justify-content:flex-start;">📽 プレゼンスライド変換</button>
         <button id="printPdfBtn" class="secondary-sm-btn" style="padding:12px; justify-content:flex-start;">🖨 組版PDF印刷 / 保存</button>
+        <button id="backupJsonBtn" class="secondary-sm-btn" style="padding:12px; justify-content:flex-start;">💾 全データ JSON バックアップ</button>
+        <button id="restoreJsonBtn" class="secondary-sm-btn" style="padding:12px; justify-content:flex-start;">📥 JSON バックアップから復元</button>
       </div>
     </div>
   </div>
@@ -824,15 +1011,20 @@
   <div id="flashcardModal" class="modal-backdrop">
     <div class="modal-box" style="padding: 20px;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong>🎓 アクティブ・リコール暗記カード (Q :: A)</strong>
+        <strong>🎓 暗記カード (Q::A / 穴埋め・SM-2間隔反復)</strong>
         <button id="closeFlashcardBtn" class="icon-btn">✕</button>
       </div>
-      <div id="flashcardMeta" style="font-size:12px; color:var(--text-muted); margin-top:4px;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:4px;">
+        <div id="flashcardMeta" style="font-size:12px; color:var(--text-muted);"></div>
+        <label style="font-size:11.5px; color:var(--text-secondary); display:flex; align-items:center; gap:4px; cursor:pointer;"><input type="checkbox" id="fcDueOnlyChk" /> 復習期限のみ</label>
+      </div>
       <div id="flashcardBox" class="flashcard-box md-render"></div>
-      <div style="display:flex; justify-content:space-between; gap:8px;">
-        <button id="fcFlipBtn" class="secondary-sm-btn" style="flex:1;">答えを見る / 裏返す</button>
-        <button id="fcAgainBtn" class="secondary-sm-btn" style="flex:1;">もう一度</button>
-        <button id="fcNextBtn" class="primary-sm-btn" style="flex:1;">覚えた → 次へ</button>
+      <button id="fcFlipBtn" class="secondary-sm-btn" style="width:100%; margin-bottom:8px;">答えを見る / 裏返す (Space)</button>
+      <div id="fcSrsRow" class="srs-btn-row">
+        <button class="srs-btn again" data-srs="0">もう一回<span id="srsInt0">1分後</span></button>
+        <button class="srs-btn hard" data-srs="3">難しい<span id="srsInt3">1日後</span></button>
+        <button class="srs-btn good" data-srs="4">普通<span id="srsInt4">1日後</span></button>
+        <button class="srs-btn easy" data-srs="5">簡単<span id="srsInt5">4日後</span></button>
       </div>
     </div>
   </div>
@@ -852,6 +1044,7 @@
   </div>
 
   <input id="fileImportInput" type="file" accept=".md,.markdown,.txt" style="display:none;" />
+  <input id="backupImportInput" type="file" accept=".json,application/json" style="display:none;" />
   <input id="folderFallbackInput" type="file" webkitdirectory directory multiple style="display:none;" />
   <div id="toastContainer" class="toast-container"></div>
 
@@ -859,6 +1052,7 @@
     (function() {
       const STORAGE_KEY = 'aethermd_vault_v1';
       const SETTINGS_KEY = 'aethermd_settings_v1';
+      const SRS_KEY = 'aethermd_srs_v1';
 
       const DEFAULT_FILES = [
         {
@@ -984,6 +1178,17 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
       let currentSlides = [];
       let isSpeaking = false;
       let editingCanvasSecIdx = null;
+      let srsState = {};
+      let baseSubTab = 'table';
+      let baseSearch = '';
+      let baseTagFilter = '';
+      let baseStatusFilter = '';
+      let baseTaskFilter = 'open';
+      let baseSortCol = 'updatedAt';
+      let baseSortDir = 'desc';
+      let baseCalYear = new Date().getFullYear();
+      let baseCalMonth = new Date().getMonth();
+      let selectedLeftTag = '';
 
       function toast(msg) {
         const c = document.getElementById('toastContainer');
@@ -1009,6 +1214,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
           activeId = st.activeId && vault.some(f => f.id === st.activeId) ? st.activeId : vault[0].id;
           canvasPositions = st.canvasPositions || {};
           canvasCustomEdges = st.canvasCustomEdges || {};
+          srsState = JSON.parse(localStorage.getItem(SRS_KEY) || '{}') || {};
         } catch (e) {
           vault = JSON.parse(JSON.stringify(DEFAULT_FILES));
           activeId = vault[0].id;
@@ -1023,6 +1229,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
           const serializableVault = vault.map(f => ({ id: f.id, title: f.title, updatedAt: f.updatedAt, content: f.content }));
           localStorage.setItem(STORAGE_KEY, JSON.stringify(serializableVault));
           localStorage.setItem(SETTINGS_KEY, JSON.stringify({ theme, virtualSpacing, activeId, canvasPositions, canvasCustomEdges }));
+          localStorage.setItem(SRS_KEY, JSON.stringify(srsState));
         } catch (e) {}
       }
 
@@ -1487,7 +1694,9 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
             }
             const codeStr = codeLines.join('\n');
             const cid = 'blk_' + Math.random().toString(36).slice(2, 8);
-            if (lang === 'chart') {
+            if (lang === 'query') {
+              html += renderEmbeddedQuery(codeStr);
+            } else if (lang === 'chart') {
               const rows = codeStr.split('\n').map(r => r.split(',').map(x => x.trim())).filter(r => r.length >= 2 && !isNaN(parseFloat(r[1])));
               if (rows.length) {
                 const maxV = Math.max(...rows.map(r => parseFloat(r[1])), 1);
@@ -1592,7 +1801,34 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
             i++;
             continue;
           }
-          if (line.trim().startsWith('> ')) { html += `<blockquote>${formatInline(line.trim().slice(2), zoom)}</blockquote>`; i++; continue; }
+          const bqMatch = line.match(/^\s*>\s?(.*)$/);
+          if (bqMatch) {
+            const bqLines = [];
+            while (i < lines.length) {
+              const bm = lines[i].match(/^\s*>\s?(.*)$/);
+              if (!bm) break;
+              bqLines.push(bm[1]);
+              i++;
+            }
+            const coMatch = bqLines[0].match(/^\[!([A-Za-z]+)\]([+-])?(?:\s+(.*))?$/);
+            if (coMatch) {
+              const cType = coMatch[1].toLowerCase();
+              const fold = coMatch[2] || '';
+              const icons = { note: 'ℹ️', info: 'ℹ️', tip: '💡', success: '✅', important: '📌', warning: '⚠️', question: '❓', caution: '🚨', example: '🧪' };
+              const icon = icons[cType] || '📝';
+              const cTitle = (coMatch[3] && coMatch[3].trim()) || coMatch[1].toUpperCase();
+              const bodyMd = bqLines.slice(1).join('\n').trim();
+              const bodyHtml = bodyMd ? renderMarkdown(bodyMd, { zoom, allowEmbed: false }) : '';
+              if (fold) {
+                html += `<details class="callout callout-${escapeHtml(cType)}"${fold === '+' ? ' open' : ''}><summary class="callout-title">${icon} ${formatInline(cTitle, zoom)}</summary><div class="callout-body">${bodyHtml}</div></details>`;
+              } else {
+                html += `<div class="callout callout-${escapeHtml(cType)}"><div class="callout-title">${icon} ${formatInline(cTitle, zoom)}</div><div class="callout-body">${bodyHtml}</div></div>`;
+              }
+            } else {
+              html += bqLines.map(bl => `<blockquote>${formatInline(bl, zoom)}</blockquote>`).join('');
+            }
+            continue;
+          }
 
           if (/^[-*]\s+/.test(line.trim())) {
             html += '<ul>';
@@ -1638,6 +1874,8 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         s = applyVirtualSpacing(s);
         s = s.replace(/｜([^《]+)《([^》]+)》/g, '<ruby>$1<rt>$2</rt></ruby>');
         s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+        s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+        s = s.replace(/==([^=]+)==/g, '<mark>$1</mark>');
         s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
         s = s.replace(/(!?)\[((?:\\.|[^\]\\])+)\]\((#[^)\s]+|https?:\/\/[^)\s]+|mailto:[^)\s]+)\)/g,
@@ -1801,6 +2039,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         if (currentView === 'board') renderBoardView();
         if (currentView === 'canvas') renderCanvasView();
         if (currentView === 'graph') renderGraphView();
+        if (currentView === 'base') renderBaseView();
       }
 
       function renderLeftSidebar() {
@@ -1865,11 +2104,38 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
             btn.onclick = () => jumpToHeading(parseInt(btn.dataset.tocIdx, 10));
           });
         } else {
-          const tags = new Set();
-          vault.forEach(f => { (f.content.match(/(?:^|\s)(#[^\s#<]+)/g) || []).forEach(t => tags.add(t.trim())); });
-          body.innerHTML = tags.size
-            ? Array.from(tags).map(t => `<div class="file-item"><span class="tag-pill">${escapeHtml(t)}</span></div>`).join('')
-            : '<div style="color:var(--text-muted); font-size:12px;">タグがありません</div>';
+          const tagMap = new Map();
+          vault.forEach(f => {
+            const seen = new Set();
+            (f.content.match(/(?:^|\s)(#[^\s#<]+)/g) || []).forEach(raw => {
+              const t = raw.trim();
+              if (!t || /^#+$/.test(t) || seen.has(t)) return;
+              seen.add(t);
+              if (!tagMap.has(t)) tagMap.set(t, []);
+              tagMap.get(t).push(f);
+            });
+          });
+          const entries = Array.from(tagMap.entries()).sort((a, b) => b[1].length - a[1].length);
+          if (!entries.length) {
+            body.innerHTML = '<div style="color:var(--text-muted); font-size:12px;">タグがありません</div>';
+          } else {
+            body.innerHTML = entries.map(([t, files]) => {
+              const open = selectedLeftTag === t;
+              return `<div class="tag-group-row ${open ? 'active' : ''}" data-tag="${escapeHtml(t)}">
+                <span class="tag-pill">${escapeHtml(t)}</span>
+                <span style="font-size:11px; color:var(--text-muted);">${files.length}件 ${open ? '▾' : '▸'}</span>
+              </div>` + (open ? `<div class="tag-notes-sub">${files.map(f => `<div class="file-item ${f.id === activeId ? 'active' : ''}" data-tfid="${f.id}" style="padding:4px 8px; font-size:12px;"><span class="file-item-name">📄 ${escapeHtml(f.title)}</span></div>`).join('')}</div>` : '');
+            }).join('');
+            body.querySelectorAll('.tag-group-row').forEach(row => {
+              row.onclick = () => {
+                selectedLeftTag = selectedLeftTag === row.dataset.tag ? '' : row.dataset.tag;
+                renderLeftSidebar();
+              };
+            });
+            body.querySelectorAll('[data-tfid]').forEach(el => {
+              el.onclick = (e) => { e.stopPropagation(); selectFile(el.dataset.tfid); };
+            });
+          }
         }
       }
 
@@ -1985,13 +2251,52 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
             };
           });
         } else if (rightTab === 'links') {
-          const backlinks = vault.filter(f => f.id !== file.id && f.content.includes(`[[${file.title}]]`));
-          body.innerHTML = `<div class="margin-card">
+          const targetToken = `[[${file.title}]]`;
+          const backlinks = [];
+          vault.forEach(f => {
+            if (f.id === file.id) return;
+            const hitLines = f.content.split('\n').filter(l => l.includes(targetToken));
+            if (hitLines.length) backlinks.push({ f, snippets: hitLines.slice(0, 3) });
+          });
+          const outgoing = Array.from(new Set(Array.from(file.content.matchAll(/\[\[([^\]]+)\]\]/g)).map(m => m[1].trim()).filter(Boolean)));
+          const unlinked = vault.filter(f => f.id !== file.id && f.title.length > 1 && file.content.includes(f.title) && !file.content.includes(`[[${f.title}]]`));
+
+          let lHtml = `<div class="margin-card">
             <div class="margin-card-title"><span>⬅ 被リンク (Backlinks: ${backlinks.length})</span></div>
-            ${backlinks.length ? backlinks.map(b => `<div style="margin-bottom:8px;">
-              <a class="wikilink" onclick="window.__openNoteByTitle('${escapeHtml(b.title)}')">${escapeHtml(b.title)}</a>
+            ${backlinks.length ? backlinks.map(b => `<div style="margin-bottom:10px;">
+              <a class="wikilink" onclick="window.__openNoteByTitle('${escapeHtml(b.f.title)}')">📄 ${escapeHtml(b.f.title)}</a>
+              ${b.snippets.map(sn => `<div class="backlink-ctx">${escapeHtml(sn.trim().slice(0, 110))}</div>`).join('')}
             </div>`).join('') : '<div style="color:var(--text-muted);">このノートへのリンクはまだありません</div>'}
           </div>`;
+
+          lHtml += `<div class="margin-card">
+            <div class="margin-card-title"><span>➡ 発リンク (Outgoing: ${outgoing.length})</span></div>
+            ${outgoing.length ? outgoing.map(t => {
+              const exists = vault.some(v => v.title === t);
+              return `<div style="margin-bottom:5px; display:flex; justify-content:space-between; align-items:center;">
+                <a class="wikilink" style="${exists ? '' : 'color:var(--warning);'}" onclick="window.__openNoteByTitle('${escapeHtml(t)}')">${exists ? '📄' : '➕'} ${escapeHtml(t)}</a>
+                ${exists ? '' : '<span style="font-size:10px; color:var(--warning);">未作成</span>'}
+              </div>`;
+            }).join('') : '<div style="color:var(--text-muted);">発リンクはありません</div>'}
+          </div>`;
+
+          if (unlinked.length) {
+            lHtml += `<div class="margin-card">
+              <div class="margin-card-title"><span>🔗 未リンクの言及 (${unlinked.length})</span></div>
+              ${unlinked.map(u => `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px;">
+                <span>${escapeHtml(u.title)}</span>
+                <button class="ghost-switch-btn" data-ulink="${escapeHtml(u.title)}">リンク化</button>
+              </div>`).join('')}
+            </div>`;
+          }
+          body.innerHTML = lHtml;
+          body.querySelectorAll('[data-ulink]').forEach(btn => {
+            btn.onclick = () => {
+              const t = btn.dataset.ulink;
+              updateContent(file.content.replace(t, `[[${t}]]`), true);
+              toast(`「${t}」を双方向リンク化しました`);
+            };
+          });
         } else {
           body.innerHTML = `<div class="margin-card">
             <div class="margin-card-title"><span>🎧 Podcastリーダー</span></div>
@@ -2220,6 +2525,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         document.getElementById('viewBoard').style.display = view === 'board' ? 'block' : 'none';
         document.getElementById('viewCanvas').style.display = view === 'canvas' ? 'block' : 'none';
         document.getElementById('viewGraph').style.display = view === 'graph' ? 'block' : 'none';
+        document.getElementById('viewBase').style.display = view === 'base' ? 'block' : 'none';
         renderAllViews();
       }
 
@@ -2234,7 +2540,10 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         { cmd: '/ghost', label: '👻 Ghost Draft（段落分岐）', insert: '<!-- ghost:start | active:0 -->\n<!-- ghost:opt | A案の文章 -->\n<!-- ghost:opt | B案の文章 -->\n<!-- ghost:end -->' },
         { cmd: '/js', label: '▶ 実行可能JSコード', insert: '```js:run\nreturn "計算結果: " + (12 * 34);\n```' },
         { cmd: '/ruby', label: '🈷️ 日本語ルビ（ふりがな）', insert: '｜漢字《かんじ》' },
-        { cmd: '/card', label: '🎓 暗記カード (Q :: A)', insert: '問題・公式 :: 答え・解説' }
+        { cmd: '/card', label: '🎓 暗記カード (Q :: A)', insert: '問題・公式 :: 答え・解説' },
+        { cmd: '/cloze', label: '🧩 穴埋めカード (Cloze)', insert: '日本の首都は {{c1::東京}} です。' },
+        { cmd: '/callout', label: '💡 Callout (折りたたみ可)', insert: '> [!TIP]+ ポイント\n> ここに重要なメモや注意書きを書きます。' },
+        { cmd: '/query', label: '🗄 ライブクエリ (Base埋め込み)', insert: '```query\nsort: updated desc\nlimit: 10\n```' }
       ];
 
       function checkSlashMenu() {
@@ -2269,6 +2578,9 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         { label: '🌳 モード切替: Outline (構造)', action: () => setView('outline') },
         { label: '📋 モード切替: Board (カンバン)', action: () => setView('board') },
         { label: '🎨 モード切替: Canvas (空間思考)', action: () => setView('canvas') },
+        { label: '🕸 モード切替: Graph (ナレッジグラフ)', action: () => setView('graph') },
+        { label: '🗄 モード切替: Base (DB / タスク / カレンダー)', action: () => setView('base') },
+        { label: '💾 全データ JSON バックアップを保存', action: () => document.getElementById('backupJsonBtn')?.click() },
         { label: '✅ 未完了タスクだけを別ノートに抽出', action: () => {
           const file = getActiveFile();
           const todos = file.content.match(/^- \[ \].*$/gm) || [];
@@ -2454,32 +2766,469 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         selectFile(found.id);
       }
 
-      // Active Recall Flashcards (Q :: A)
+      // Base View: No-code Dynamic Database, All Tasks Hub, Monthly Calendar
+      function parseNoteMeta(file) {
+        const content = file.content || '';
+        const props = {};
+        let body = content;
+        const fm = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+        if (fm) {
+          fm[1].split(/\r?\n/).forEach(l => {
+            const idx = l.indexOf(':');
+            if (idx > 0) {
+              const k = l.slice(0, idx).trim();
+              const v = l.slice(idx + 1).trim();
+              if (k) props[k] = v;
+            }
+          });
+          body = content.slice(fm[0].length);
+        }
+        const tags = Array.from(new Set((content.match(/(?:^|\s)(#[^\s#<]+)/g) || []).map(t => t.trim()).filter(t => t && !/^#+$/.test(t))));
+        const todoOpen = (content.match(/^- \[ \].*$/gm) || []).length;
+        const todoDone = (content.match(/^- \[x\].*$/gim) || []).length;
+        const backlinks = vault.filter(other => other.id !== file.id && other.content.includes(`[[${file.title}]]`)).length;
+        const dateMatch = file.title.match(/(\d{4}-\d{2}-\d{2})/) || (props.date || '').match(/(\d{4}-\d{2}-\d{2})/);
+        const excerpt = body.replace(/<!--[\s\S]*?-->/g, '').replace(/```[\s\S]*?```/g, '').replace(/^#+\s*/gm, '').replace(/\s+/g, ' ').trim().slice(0, 90);
+        return {
+          file,
+          props,
+          status: props.status || '',
+          category: props.category || props.type || '',
+          date: dateMatch ? dateMatch[1] : '',
+          tags,
+          todoOpen,
+          todoDone,
+          backlinks,
+          chars: body.replace(/\s+/g, '').length,
+          excerpt
+        };
+      }
+
+      function setNoteFrontmatterProp(fileId, key, value) {
+        const file = vault.find(f => f.id === fileId);
+        if (!file) return;
+        const fm = file.content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+        if (fm) {
+          const lines = fm[1].split(/\r?\n/);
+          const idx = lines.findIndex(l => l.trim().startsWith(key + ':'));
+          if (value === '') {
+            if (idx >= 0) lines.splice(idx, 1);
+          } else if (idx >= 0) {
+            lines[idx] = `${key}: ${value}`;
+          } else {
+            lines.push(`${key}: ${value}`);
+          }
+          const rest = file.content.slice(fm[0].length);
+          file.content = lines.length ? `---\n${lines.join('\n')}\n---\n${rest}` : rest;
+        } else if (value !== '') {
+          file.content = `---\n${key}: ${value}\n---\n${file.content}`;
+        }
+        file.updatedAt = Date.now();
+        saveState();
+        writeMountedFile(file);
+        if (file.id === activeId) {
+          const ed = document.getElementById('mdEditor');
+          if (ed && ed.value !== file.content) ed.value = file.content;
+        }
+      }
+
+      function renderEmbeddedQuery(codeStr) {
+        const rules = {};
+        codeStr.split(/\r?\n/).forEach(l => {
+          const idx = l.indexOf(':');
+          if (idx > 0) rules[l.slice(0, idx).trim().toLowerCase()] = l.slice(idx + 1).trim();
+        });
+        let rows = vault.map(parseNoteMeta);
+        if (rules.tag) {
+          const tag = rules.tag.startsWith('#') ? rules.tag : '#' + rules.tag;
+          rows = rows.filter(r => r.tags.includes(tag));
+        }
+        if (rules.status) rows = rows.filter(r => r.status === rules.status);
+        if (rules.category) rows = rows.filter(r => r.category === rules.category);
+        if (rules.contains) {
+          const q = rules.contains.toLowerCase();
+          rows = rows.filter(r => r.file.title.toLowerCase().includes(q) || r.file.content.toLowerCase().includes(q));
+        }
+        if (rules.has === 'todo') rows = rows.filter(r => r.todoOpen > 0);
+        const sortRaw = (rules.sort || 'updated desc').toLowerCase();
+        const dir = sortRaw.includes('asc') ? 1 : -1;
+        if (sortRaw.startsWith('title')) rows.sort((a, b) => a.file.title.localeCompare(b.file.title, 'ja') * dir);
+        else if (sortRaw.startsWith('chars')) rows.sort((a, b) => (a.chars - b.chars) * dir);
+        else if (sortRaw.startsWith('todo')) rows.sort((a, b) => (a.todoOpen - b.todoOpen) * dir);
+        else rows.sort((a, b) => ((a.file.updatedAt || 0) - (b.file.updatedAt || 0)) * dir);
+        const lim = parseInt(rules.limit, 10);
+        if (lim > 0) rows = rows.slice(0, lim);
+
+        const body = rows.length
+          ? `<table><thead><tr><th>ノート</th><th>ステータス</th><th>未完了</th><th>文字数</th></tr></thead><tbody>${
+              rows.map(r => `<tr>
+                <td><a class="wikilink" onclick="window.__openNoteByTitle('${escapeHtml(r.file.title)}')">${escapeHtml(r.file.title)}</a></td>
+                <td>${r.status ? `<span class="status-chip" data-st="${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>` : '—'}</td>
+                <td>${r.todoOpen ? r.todoOpen + '件' : '0'}</td>
+                <td>${r.chars}</td>
+              </tr>`).join('')
+            }</tbody></table>`
+          : `<div style="padding:10px 12px; color:var(--text-muted);">条件に一致するノートはありません</div>`;
+        return `<div class="query-box"><div class="query-box-head"><span>🗄 Live Query (${rows.length}件)</span><span>${escapeHtml(codeStr.replace(/\n/g, ' · '))}</span></div>${body}</div>`;
+      }
+
+      function openOrCreateDailyNoteByDate(dateStr) {
+        const title = `${dateStr} デイリーノート`;
+        let note = vault.find(f => f.title === title || f.title.includes(dateStr));
+        if (!note) {
+          note = {
+            id: 'daily_' + dateStr + '_' + Date.now(),
+            title,
+            updatedAt: Date.now(),
+            content: `---\ndate: ${dateStr}\nstatus: 進行中\ncategory: デイリー\n---\n# ${dateStr} デイリーノート\n\n## 今日の最優先タスク\n- [ ] \n\n## ログ・気づき\n- \n\n## 振り返り\n- \n`
+          };
+          vault.unshift(note);
+          histories[note.id] = [{ ts: Date.now(), content: note.content }];
+          toast(`${dateStr} のノートを作成しました`);
+        }
+        selectFile(note.id);
+        setView('write');
+      }
+
+      window.__toggleVaultTask = function(fileId, lineIdx, checked) {
+        const file = vault.find(f => f.id === fileId);
+        if (!file) return;
+        const lines = file.content.split('\n');
+        if (lines[lineIdx] && /^-\s*\[[ x]\]/i.test(lines[lineIdx].trim())) {
+          lines[lineIdx] = lines[lineIdx].replace(/\[[ x]\]/i, checked ? '[x]' : '[ ]');
+          file.content = lines.join('\n');
+          file.updatedAt = Date.now();
+          saveState();
+          writeMountedFile(file);
+          if (file.id === activeId) {
+            document.getElementById('mdEditor').value = file.content;
+            renderAllViews();
+          } else {
+            renderBaseView();
+          }
+        }
+      };
+
+      function renderBaseView() {
+        const wrap = document.getElementById('viewBase');
+        if (!wrap) return;
+        const allMeta = vault.map(parseNoteMeta);
+        const allTags = Array.from(new Set(allMeta.flatMap(m => m.tags))).sort();
+        const totalOpen = allMeta.reduce((s, m) => s + m.todoOpen, 0);
+        const totalDone = allMeta.reduce((s, m) => s + m.todoDone, 0);
+        const totalChars = allMeta.reduce((s, m) => s + m.chars, 0);
+        const dueCards = getAllFlashcards().filter(c => isCardDue(c.key)).length;
+
+        const ql = baseSearch.trim().toLowerCase();
+        let filtered = allMeta.filter(m => {
+          if (baseTagFilter && !m.tags.includes(baseTagFilter)) return false;
+          if (baseStatusFilter && m.status !== baseStatusFilter) return false;
+          if (ql && !m.file.title.toLowerCase().includes(ql) && !m.file.content.toLowerCase().includes(ql)) return false;
+          return true;
+        });
+
+        const dir = baseSortDir === 'asc' ? 1 : -1;
+        filtered.sort((a, b) => {
+          if (baseSortCol === 'title') return a.file.title.localeCompare(b.file.title, 'ja') * dir;
+          if (baseSortCol === 'status') return a.status.localeCompare(b.status, 'ja') * dir;
+          if (baseSortCol === 'todoOpen') return (a.todoOpen - b.todoOpen) * dir;
+          if (baseSortCol === 'backlinks') return (a.backlinks - b.backlinks) * dir;
+          if (baseSortCol === 'chars') return (a.chars - b.chars) * dir;
+          return ((a.file.updatedAt || 0) - (b.file.updatedAt || 0)) * dir;
+        });
+
+        const arrow = col => baseSortCol === col ? (baseSortDir === 'asc' ? ' ▲' : ' ▼') : '';
+        const statuses = ['', '未着手', '進行中', '完了', '保留'];
+
+        let contentHtml = '';
+        if (baseSubTab === 'table') {
+          contentHtml = `<div class="base-table-wrap"><table class="base-table">
+            <thead><tr>
+              <th data-bsort="title">ノート名${arrow('title')}</th>
+              <th data-bsort="status">ステータス${arrow('status')}</th>
+              <th>タグ</th>
+              <th data-bsort="todoOpen">タスク${arrow('todoOpen')}</th>
+              <th data-bsort="backlinks">被リンク${arrow('backlinks')}</th>
+              <th data-bsort="chars">文字数${arrow('chars')}</th>
+              <th data-bsort="updatedAt">更新日${arrow('updatedAt')}</th>
+            </tr></thead>
+            <tbody>${filtered.map(m => `<tr>
+              <td><a class="wikilink" data-bopen="${m.file.id}" style="font-weight:600;">📄 ${escapeHtml(m.file.title)}</a></td>
+              <td><select class="base-select" data-bstatus="${m.file.id}" style="padding:3px 6px; font-size:11.5px;">${statuses.map(st => `<option value="${st}" ${m.status === st ? 'selected' : ''}>${st || '未設定'}</option>`).join('')}</select></td>
+              <td>${m.tags.slice(0, 3).map(t => `<span class="tag-pill" style="margin-right:3px;">${escapeHtml(t)}</span>`).join('') || '—'}</td>
+              <td>${m.todoOpen + m.todoDone > 0 ? `<span style="color:${m.todoOpen ? 'var(--warning)' : 'var(--success)'};">${m.todoDone}/${m.todoDone + m.todoOpen}</span>` : '—'}</td>
+              <td>${m.backlinks}</td>
+              <td>${m.chars.toLocaleString()}</td>
+              <td style="color:var(--text-muted); white-space:nowrap;">${m.file.updatedAt ? new Date(m.file.updatedAt).toLocaleDateString('ja-JP') : '—'}</td>
+            </tr>`).join('') || `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">条件に一致するノートがありません</td></tr>`}</tbody>
+          </table></div>`;
+        } else if (baseSubTab === 'cards') {
+          contentHtml = `<div class="base-cards-grid">${filtered.map(m => {
+            const pct = m.todoOpen + m.todoDone > 0 ? Math.round((m.todoDone / (m.todoOpen + m.todoDone)) * 100) : 0;
+            return `<div class="base-card" data-bopen="${m.file.id}">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                <div class="base-card-title">${escapeHtml(m.file.title)}</div>
+                ${m.status ? `<span class="status-chip" data-st="${escapeHtml(m.status)}">${escapeHtml(m.status)}</span>` : ''}
+              </div>
+              <div class="base-card-excerpt">${escapeHtml(m.excerpt || '（本文なし）')}</div>
+              <div style="display:flex; flex-wrap:wrap; gap:4px;">${m.tags.slice(0, 4).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}</div>
+              ${m.todoOpen + m.todoDone > 0 ? `<div><div style="font-size:10.5px; color:var(--text-muted); margin-bottom:3px;">タスク ${m.todoDone}/${m.todoOpen + m.todoDone} (${pct}%)</div><div class="base-progress"><div class="base-progress-bar" style="width:${pct}%"></div></div></div>` : ''}
+            </div>`;
+          }).join('') || `<div style="color:var(--text-muted); padding:20px;">条件に一致するノートがありません</div>`}</div>`;
+        } else if (baseSubTab === 'tasks') {
+          const tasks = [];
+          vault.forEach(f => {
+            if (ql && !f.title.toLowerCase().includes(ql) && !f.content.toLowerCase().includes(ql)) return;
+            f.content.split('\n').forEach((line, lineIdx) => {
+              const tm = line.match(/^\s*-\s*\[( |x)\]\s*(.*)$/i);
+              if (!tm) return;
+              const done = tm[1].toLowerCase() === 'x';
+              if (baseTaskFilter === 'open' && done) return;
+              if (baseTaskFilter === 'done' && !done) return;
+              if (baseTagFilter && !line.includes(baseTagFilter) && !f.content.includes(baseTagFilter)) return;
+              if (ql && !tm[2].toLowerCase().includes(ql) && !f.title.toLowerCase().includes(ql)) return;
+              tasks.push({ file: f, lineIdx, done, text: tm[2] });
+            });
+          });
+          contentHtml = `<div style="display:flex; gap:6px; margin-bottom:10px;">
+            ${[['open', '未完了'], ['done', '完了済み'], ['all', 'すべて']].map(([k, lbl]) =>
+              `<button class="base-subtab ${baseTaskFilter === k ? 'active' : ''}" data-btaskf="${k}" style="border:1px solid var(--border-subtle);">${lbl}</button>`
+            ).join('')}
+            <span style="margin-left:auto; font-size:12px; color:var(--text-muted); align-self:center;">${tasks.length} 件</span>
+          </div>` + (tasks.length ? tasks.map(t => `<div class="base-task-row ${t.done ? 'done' : ''}">
+            <input type="checkbox" class="task-checkbox" ${t.done ? 'checked' : ''} onchange="window.__toggleVaultTask('${t.file.id}', ${t.lineIdx}, this.checked)" />
+            <span class="task-text" style="flex:1;">${escapeHtml(t.text)}</span>
+            <a class="wikilink" data-bopen="${t.file.id}" style="font-size:11.5px; white-space:nowrap;">${escapeHtml(t.file.title)}</a>
+          </div>`).join('') : `<div style="color:var(--text-muted); padding:20px;">該当するタスクはありません</div>`);
+        } else if (baseSubTab === 'calendar') {
+          const firstDay = new Date(baseCalYear, baseCalMonth, 1);
+          const startDow = firstDay.getDay();
+          const daysInMonth = new Date(baseCalYear, baseCalMonth + 1, 0).getDate();
+          const todayStr = new Date().toISOString().slice(0, 10);
+          const byDate = {};
+          allMeta.forEach(m => {
+            if (!m.date) return;
+            if (!byDate[m.date]) byDate[m.date] = [];
+            byDate[m.date].push(m.file);
+          });
+          const cells = [];
+          for (let k = 0; k < startDow; k++) cells.push('<div class="base-cal-day muted"></div>');
+          for (let d = 1; d <= daysInMonth; d++) {
+            const ds = `${baseCalYear}-${String(baseCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const notes = byDate[ds] || [];
+            cells.push(`<div class="base-cal-day ${ds === todayStr ? 'today' : ''}" data-caldate="${ds}">
+              <div style="font-size:12px; font-weight:600;">${d}</div>
+              ${notes.slice(0, 2).map(n => `<div class="base-cal-note-pill" title="${escapeHtml(n.title)}">${escapeHtml(n.title)}</div>`).join('')}
+              ${notes.length > 2 ? `<div style="font-size:10px; color:var(--text-muted);">+${notes.length - 2}件</div>` : ''}
+            </div>`);
+          }
+          contentHtml = `<div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <button id="baseCalPrev" class="secondary-sm-btn">← 前月</button>
+            <strong style="font-size:15px;">${baseCalYear}年 ${baseCalMonth + 1}月</strong>
+            <button id="baseCalNext" class="secondary-sm-btn">翌月 →</button>
+            <button id="baseCalToday" class="secondary-sm-btn" style="margin-left:auto;">今日を開く</button>
+          </div>
+          <div class="base-cal-grid">
+            ${['日', '月', '火', '水', '木', '金', '土'].map(w => `<div class="base-cal-dow">${w}</div>`).join('')}
+            ${cells.join('')}
+          </div>`;
+        }
+
+        wrap.innerHTML = `<div class="base-header">
+          <div>
+            <h2 style="margin:0; font-size:19px;">🗄 Base（動的データベース）</h2>
+            <div style="font-size:12px; color:var(--text-muted);">全ノートの YAML プロパティ・タスク・日付・タグを自動集計。セル編集は .md 原文へ直接保存されます。</div>
+          </div>
+          <div class="base-subtabs">
+            <button class="base-subtab ${baseSubTab === 'table' ? 'active' : ''}" data-bsub="table">📋 テーブル</button>
+            <button class="base-subtab ${baseSubTab === 'cards' ? 'active' : ''}" data-bsub="cards">🗂 カード</button>
+            <button class="base-subtab ${baseSubTab === 'tasks' ? 'active' : ''}" data-bsub="tasks">✅ タスク</button>
+            <button class="base-subtab ${baseSubTab === 'calendar' ? 'active' : ''}" data-bsub="calendar">📅 カレンダー</button>
+          </div>
+        </div>
+        <div class="base-stats">
+          <div class="base-stat-card"><div class="base-stat-val">${vault.length}</div><div class="base-stat-lbl">総ノート数</div></div>
+          <div class="base-stat-card"><div class="base-stat-val" style="color:${totalOpen ? 'var(--warning)' : 'var(--success)'};">${totalOpen} / ${totalOpen + totalDone}</div><div class="base-stat-lbl">未完了 / 全タスク</div></div>
+          <div class="base-stat-card"><div class="base-stat-val">${dueCards}</div><div class="base-stat-lbl">今日の復習カード</div></div>
+          <div class="base-stat-card"><div class="base-stat-val">${totalChars.toLocaleString()}</div><div class="base-stat-lbl">総文字数</div></div>
+        </div>
+        <div class="base-toolbar">
+          <input id="baseSearchInput" class="base-input" style="min-width:200px;" placeholder="キーワード絞り込み..." value="${escapeHtml(baseSearch)}" />
+          <select id="baseTagSelect" class="base-select"><option value="">すべてのタグ</option>${allTags.map(t => `<option value="${escapeHtml(t)}" ${baseTagFilter === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('')}</select>
+          <select id="baseStatusSelect" class="base-select"><option value="">すべてのステータス</option>${statuses.filter(Boolean).map(st => `<option value="${st}" ${baseStatusFilter === st ? 'selected' : ''}>${st}</option>`).join('')}</select>
+          <button id="baseNewNoteBtn" class="primary-sm-btn" style="flex:none; margin-left:auto;">+ 新規ノート</button>
+        </div>
+        ${contentHtml}`;
+
+        wrap.querySelectorAll('[data-bsub]').forEach(b => { b.onclick = () => { baseSubTab = b.dataset.bsub; renderBaseView(); }; });
+        wrap.querySelectorAll('[data-btaskf]').forEach(b => { b.onclick = () => { baseTaskFilter = b.dataset.btaskf; renderBaseView(); }; });
+        wrap.querySelectorAll('[data-bopen]').forEach(el => { el.onclick = () => { selectFile(el.dataset.bopen); setView('write'); }; });
+        wrap.querySelectorAll('[data-bsort]').forEach(th => {
+          th.onclick = () => {
+            const col = th.dataset.bsort;
+            if (baseSortCol === col) baseSortDir = baseSortDir === 'asc' ? 'desc' : 'asc';
+            else { baseSortCol = col; baseSortDir = col === 'title' ? 'asc' : 'desc'; }
+            renderBaseView();
+          };
+        });
+        wrap.querySelectorAll('[data-bstatus]').forEach(sel => {
+          sel.onchange = () => { setNoteFrontmatterProp(sel.dataset.bstatus, 'status', sel.value); toast('ステータスを .md に保存しました'); renderBaseView(); };
+        });
+        wrap.querySelectorAll('[data-caldate]').forEach(cell => {
+          cell.onclick = () => openOrCreateDailyNoteByDate(cell.dataset.caldate);
+        });
+        const sIn = document.getElementById('baseSearchInput');
+        if (sIn) sIn.oninput = () => { baseSearch = sIn.value; renderBaseView(); const el = document.getElementById('baseSearchInput'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } };
+        const tSel = document.getElementById('baseTagSelect');
+        if (tSel) tSel.onchange = () => { baseTagFilter = tSel.value; renderBaseView(); };
+        const stSel = document.getElementById('baseStatusSelect');
+        if (stSel) stSel.onchange = () => { baseStatusFilter = stSel.value; renderBaseView(); };
+        const newBtn = document.getElementById('baseNewNoteBtn');
+        if (newBtn) newBtn.onclick = () => {
+          const nf = { id: 'note_' + Date.now(), title: '新規プロジェクトノート', updatedAt: Date.now(), content: `---\nstatus: 進行中\ndate: ${new Date().toISOString().slice(0, 10)}\n---\n# 新規プロジェクトノート\n\n- [ ] 最初のタスク\n` };
+          vault.unshift(nf); histories[nf.id] = [{ ts: Date.now(), content: nf.content }];
+          selectFile(nf.id); setView('write'); toast('新規ノートを作成しました');
+        };
+        const cp = document.getElementById('baseCalPrev');
+        if (cp) cp.onclick = () => { baseCalMonth--; if (baseCalMonth < 0) { baseCalMonth = 11; baseCalYear--; } renderBaseView(); };
+        const cn = document.getElementById('baseCalNext');
+        if (cn) cn.onclick = () => { baseCalMonth++; if (baseCalMonth > 11) { baseCalMonth = 0; baseCalYear++; } renderBaseView(); };
+        const ct = document.getElementById('baseCalToday');
+        if (ct) ct.onclick = () => openOrCreateDailyNoteByDate(new Date().toISOString().slice(0, 10));
+      }
+
+      // Wikilink [[ Autocomplete Popup
+      function checkWikilinkMenu() {
+        const ed = document.getElementById('mdEditor');
+        const menu = document.getElementById('wikilinkMenu');
+        if (!ed || !menu) return;
+        const pos = ed.selectionStart;
+        const before = ed.value.slice(0, pos);
+        const m = before.match(/\[\[([^\[\]\n]*)$/);
+        if (!m) { menu.classList.remove('open'); return; }
+        const q = m[1].toLowerCase();
+        const matches = vault.filter(f => f.title.toLowerCase().includes(q)).slice(0, 12);
+        if (!matches.length) { menu.classList.remove('open'); return; }
+        menu.innerHTML = matches.map((f, idx) => `<button class="slash-item ${idx === 0 ? 'active' : ''}" data-widx="${idx}"><span>📄 ${escapeHtml(f.title)}</span><span class="kbd-hint">↵</span></button>`).join('');
+        menu.classList.add('open');
+        menu.querySelectorAll('.slash-item').forEach((btn, idx) => {
+          btn.onclick = () => {
+            const chosen = matches[idx];
+            const start = pos - m[1].length;
+            const after = ed.value.slice(pos).startsWith(']]') ? ed.value.slice(pos + 2) : ed.value.slice(pos);
+            const nextVal = ed.value.slice(0, start) + chosen.title + ']]' + after;
+            const nextPos = start + chosen.title.length + 2;
+            menu.classList.remove('open');
+            updateContent(nextVal, true);
+            ed.focus();
+            ed.setSelectionRange(nextPos, nextPos);
+          };
+        });
+      }
+
+      // Active Recall Flashcards with SM-2 Spaced Repetition (Q :: A & Cloze {{c1::...}})
       let fcDeck = [], fcIndex = 0, fcFlipped = false;
-      function openFlashcards() {
-        fcDeck = [];
+      function getAllFlashcards() {
+        const list = [];
         vault.forEach(f => {
           f.content.split('\n').forEach(line => {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith('<!--') || trimmed.startsWith('---')) return;
             const m = line.match(/^([^:]+?)\s*::\s*(.+)$/);
-            if (m && !line.trim().startsWith('<!--')) {
-              fcDeck.push({ title: f.title, q: m[1].replace(/^[-*]\s+/, '').trim(), a: m[2].trim() });
+            if (m && !line.includes('{{')) {
+              const q = m[1].replace(/^[-*]\s+/, '').trim();
+              const a = m[2].trim();
+              if (q && a) list.push({ key: `${f.id}|qa|${q}`, title: f.title, type: 'qa', q, a });
+              return;
+            }
+            const clozeRe = /\{\{(?:c\d+::)?([^}]+)\}\}/g;
+            if (clozeRe.test(line)) {
+              const qText = line.replace(/^[-*]\s+/, '').replace(/\{\{(?:c\d+::)?([^}]+)\}\}/g, '【 ？ 】');
+              const aText = line.replace(/^[-*]\s+/, '').replace(/\{\{(?:c\d+::)?([^}]+)\}\}/g, '【 $1 】');
+              const answers = Array.from(line.matchAll(/\{\{(?:c\d+::)?([^}]+)\}\}/g)).map(x => x[1]).join(' / ');
+              list.push({ key: `${f.id}|clz|${qText.slice(0, 60)}`, title: f.title, type: 'cloze', q: qText, a: aText, ans: answers });
             }
           });
         });
+        return list;
+      }
+      function isCardDue(key) {
+        const st = srsState[key];
+        return !st || (st.due || 0) <= Date.now();
+      }
+      function computeSm2(prev, quality) {
+        let interval = prev ? (prev.interval || 0) : 0;
+        let ease = prev ? (prev.ease || 2.5) : 2.5;
+        let reps = prev ? (prev.reps || 0) : 0;
+        if (quality < 3) {
+          reps = 0;
+          interval = 0; // 1 minute retry
+          ease = Math.max(1.3, ease - 0.2);
+          return { interval, ease, reps, due: Date.now() + 60 * 1000 };
+        }
+        if (reps === 0) interval = quality === 5 ? 4 : 1;
+        else if (reps === 1) interval = quality === 3 ? 3 : (quality === 5 ? 8 : 6);
+        else interval = Math.max(1, Math.round(interval * ease * (quality === 3 ? 0.8 : (quality === 5 ? 1.3 : 1))));
+        ease = Math.max(1.3, +(ease + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2));
+        reps += 1;
+        return { interval, ease, reps, due: Date.now() + interval * 24 * 60 * 60 * 1000 };
+      }
+      function fmtInterval(days) {
+        if (days <= 0) return '1分後';
+        return `${days}日後`;
+      }
+      function openFlashcards() {
+        const dueOnly = document.getElementById('fcDueOnlyChk')?.checked;
+        const all = getAllFlashcards();
+        fcDeck = dueOnly ? all.filter(c => isCardDue(c.key)) : all;
         if (!fcDeck.length) {
-          fcDeck = [{ title: 'サンプル', q: '二次の解の公式: $x = ?$', a: '$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$' }];
+          fcDeck = all.length ? [] : [{ key: 'sample', title: 'サンプル', type: 'qa', q: '二次の解の公式: $x = ?$', a: '$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$' }];
         }
         fcIndex = 0; fcFlipped = false;
         renderFlashcard();
         document.getElementById('flashcardModal').classList.add('open');
       }
       function renderFlashcard() {
-        const card = fcDeck[fcIndex];
-        document.getElementById('flashcardMeta').textContent = `カード ${fcIndex + 1} / ${fcDeck.length} · 出典: ${card.title}`;
+        const allCount = getAllFlashcards().length;
+        const dueCount = getAllFlashcards().filter(c => isCardDue(c.key)).length;
         const box = document.getElementById('flashcardBox');
+        const row = document.getElementById('fcSrsRow');
+        if (!fcDeck.length) {
+          document.getElementById('flashcardMeta').textContent = `今日の復習はすべて完了！ (全 ${allCount} 枚)`;
+          box.innerHTML = `<div style="color:var(--success); font-weight:700;">🎉 本日の復習カードは 0 枚です！</div><div style="font-size:12.5px; color:var(--text-muted); margin-top:6px;">「復習期限のみ」を外すと全カードを練習できます。</div>`;
+          if (row) row.style.display = 'none';
+          return;
+        }
+        if (row) row.style.display = 'grid';
+        const card = fcDeck[fcIndex];
+        const prev = srsState[card.key];
+        document.getElementById('flashcardMeta').textContent = `カード ${fcIndex + 1} / ${fcDeck.length} · 本日残り ${dueCount} 枚 · 出典: ${card.title}`;
         box.innerHTML = fcFlipped
-          ? `<div style="font-size:12px;color:var(--success);margin-bottom:8px;">ANSWER</div><div>${formatInline(card.a, 3)}</div>`
-          : `<div style="font-size:12px;color:var(--accent);margin-bottom:8px;">QUESTION (クリックで裏返す)</div><div>${formatInline(card.q, 3)}</div>`;
+          ? `<div style="font-size:11.5px;color:var(--success);margin-bottom:8px;font-weight:700;">${card.type === 'cloze' ? 'CLOZE ANSWER' : 'ANSWER'}</div><div>${formatInline(card.a, 3)}</div>`
+          : `<div style="font-size:11.5px;color:var(--accent);margin-bottom:8px;font-weight:700;">${card.type === 'cloze' ? '穴埋め問題 (クリック / Space で答え表示)' : 'QUESTION (クリック / Space で裏返す)'}</div><div>${formatInline(card.q, 3)}</div>`;
+        [0, 3, 4, 5].forEach(q => {
+          const el = document.getElementById('srsInt' + q);
+          if (el) el.textContent = fmtInterval(computeSm2(prev, q).interval);
+        });
+      }
+      function rateFlashcard(quality) {
+        if (!fcDeck.length) return;
+        const card = fcDeck[fcIndex];
+        if (card.key !== 'sample') {
+          srsState[card.key] = computeSm2(srsState[card.key], quality);
+          saveState();
+        }
+        const msg = quality === 0 ? '1分後に再出題します' : `${fmtInterval(srsState[card.key]?.interval || 1)}に再出題します`;
+        toast(msg);
+        fcFlipped = false;
+        const dueOnly = document.getElementById('fcDueOnlyChk')?.checked;
+        if (dueOnly && quality >= 3) {
+          fcDeck.splice(fcIndex, 1);
+          if (fcIndex >= fcDeck.length) fcIndex = 0;
+        } else {
+          fcIndex = (fcIndex + 1) % fcDeck.length;
+        }
+        renderFlashcard();
       }
 
       // Zero-Knowledge AES-GCM Encryption
@@ -2599,6 +3348,28 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         editor.addEventListener('input', () => {
           updateContent(editor.value, false);
           checkSlashMenu();
+          checkWikilinkMenu();
+        });
+        editor.addEventListener('keydown', (e) => {
+          const wMenu = document.getElementById('wikilinkMenu');
+          if (wMenu && wMenu.classList.contains('open')) {
+            const items = Array.from(wMenu.querySelectorAll('.slash-item'));
+            const cur = items.findIndex(el => el.classList.contains('active'));
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              items[cur]?.classList.remove('active');
+              items[(cur + 1) % items.length]?.classList.add('active');
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              items[cur]?.classList.remove('active');
+              items[(cur - 1 + items.length) % items.length]?.classList.add('active');
+            } else if (e.key === 'Enter' || e.key === 'Tab') {
+              e.preventDefault();
+              (items[cur] || items[0])?.click();
+            } else if (e.key === 'Escape') {
+              wMenu.classList.remove('open');
+            }
+          }
         });
         editor.addEventListener('paste', (e) => {
           const text = (e.clipboardData || window.clipboardData).getData('text');
@@ -2806,10 +3577,13 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
 
         document.getElementById('flashcardBtn').onclick = openFlashcards;
         document.getElementById('closeFlashcardBtn').onclick = () => document.getElementById('flashcardModal').classList.remove('open');
-        document.getElementById('flashcardBox').onclick = () => { fcFlipped = !fcFlipped; renderFlashcard(); };
-        document.getElementById('fcFlipBtn').onclick = () => { fcFlipped = !fcFlipped; renderFlashcard(); };
-        document.getElementById('fcAgainBtn').onclick = () => { fcFlipped = false; fcIndex = (fcIndex + 1) % fcDeck.length; renderFlashcard(); };
-        document.getElementById('fcNextBtn').onclick = () => { fcFlipped = false; fcIndex = (fcIndex + 1) % fcDeck.length; renderFlashcard(); toast('復習完了！'); };
+        document.getElementById('flashcardModal').onclick = (e) => { if (e.target.id === 'flashcardModal') e.currentTarget.classList.remove('open'); };
+        document.getElementById('flashcardBox').onclick = () => { if (fcDeck.length) { fcFlipped = !fcFlipped; renderFlashcard(); } };
+        document.getElementById('fcFlipBtn').onclick = () => { if (fcDeck.length) { fcFlipped = !fcFlipped; renderFlashcard(); } };
+        document.getElementById('fcDueOnlyChk').onchange = openFlashcards;
+        document.querySelectorAll('#fcSrsRow .srs-btn').forEach(btn => {
+          btn.onclick = () => rateFlashcard(parseInt(btn.dataset.srs, 10));
+        });
 
         document.getElementById('lockNoteBtn').onclick = openCryptoModal;
         document.getElementById('closeCryptoBtn').onclick = () => document.getElementById('cryptoModal').classList.remove('open');
@@ -2836,6 +3610,54 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         };
         document.getElementById('openSlidesBtn').onclick = () => { document.getElementById('exportModal').classList.remove('open'); openSlides(); };
         document.getElementById('printPdfBtn').onclick = () => { document.getElementById('exportModal').classList.remove('open'); setView('write'); window.print(); };
+        document.getElementById('backupJsonBtn').onclick = () => {
+          const payload = {
+            app: 'AetherMD',
+            version: '1.2.0',
+            exportedAt: new Date().toISOString(),
+            vault: vault.map(f => ({ id: f.id, title: f.title, updatedAt: f.updatedAt, content: f.content })),
+            settings: { theme, virtualSpacing, activeId, canvasPositions, canvasCustomEdges },
+            srsState
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `AetherMD-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          toast('全データの JSON バックアップを保存しました');
+        };
+        document.getElementById('restoreJsonBtn').onclick = () => document.getElementById('backupImportInput').click();
+        document.getElementById('backupImportInput').addEventListener('change', (e) => {
+          const f = e.target.files[0]; if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result));
+              if (!Array.isArray(data.vault) || !data.vault.length) return toast('有効なバックアップJSONではありません');
+              vault = data.vault;
+              if (data.settings) {
+                theme = data.settings.theme || theme;
+                virtualSpacing = data.settings.virtualSpacing !== undefined ? data.settings.virtualSpacing : virtualSpacing;
+                canvasPositions = data.settings.canvasPositions || {};
+                canvasCustomEdges = data.settings.canvasCustomEdges || {};
+                activeId = vault.some(v => v.id === data.settings.activeId) ? data.settings.activeId : vault[0].id;
+              } else {
+                activeId = vault[0].id;
+              }
+              if (data.srsState && typeof data.srsState === 'object') srsState = data.srsState;
+              vault.forEach(n => { histories[n.id] = [{ ts: n.updatedAt || Date.now(), content: n.content }]; });
+              saveState();
+              document.documentElement.setAttribute('data-theme', theme);
+              selectFile(activeId);
+              document.getElementById('exportModal').classList.remove('open');
+              toast(`バックアップから ${vault.length} 件のノートを復元しました`);
+            } catch (err) {
+              toast('バックアップの読み込みに失敗しました');
+            }
+          };
+          reader.readAsText(f);
+          e.target.value = '';
+        });
 
         document.getElementById('prevSlideBtn').onclick = () => { if (slideIndex > 0) { slideIndex--; renderSlide(); } };
         document.getElementById('nextSlideBtn').onclick = () => { if (slideIndex < currentSlides.length - 1) { slideIndex++; renderSlide(); } };
@@ -2895,14 +3717,22 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
           if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); openVaultSearch(); }
           if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openOmni(); }
           if ((e.metaKey || e.ctrlKey) && e.key === '\\') { e.preventDefault(); document.body.classList.toggle('zen-mode'); }
+          if (e.key === ' ' && document.getElementById('flashcardModal').classList.contains('open') && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            if (fcDeck.length) { fcFlipped = !fcFlipped; renderFlashcard(); }
+          }
           if (e.key === 'Escape') {
             document.body.classList.remove('zen-mode');
             document.getElementById('slashMenu').classList.remove('open');
+            document.getElementById('wikilinkMenu').classList.remove('open');
             document.getElementById('omniModal').classList.remove('open');
             document.getElementById('historyModal').classList.remove('open');
             document.getElementById('canvasEditModal').classList.remove('open');
             document.getElementById('exportModal').classList.remove('open');
             document.getElementById('slidesOverlay').classList.remove('open');
+            document.getElementById('searchModal').classList.remove('open');
+            document.getElementById('flashcardModal').classList.remove('open');
+            document.getElementById('cryptoModal').classList.remove('open');
           }
         });
       }
