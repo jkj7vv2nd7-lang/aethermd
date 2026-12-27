@@ -19,9 +19,15 @@
 ### ブラウザで使う
 `src/index.html` を Chrome / Edge / Safari などで直接開くだけで、インストール不要で全機能が動作します。
 
-### Windows EXE をビルドする
+### Windows / macOS / Linux デスクトップ版をビルドする
 ```bash
 npm install
-npm run build:win
+npm run build:win    # Windows: NSIS インストーラー / ポータブル EXE
+npm run build:mac    # macOS: DMG / ZIP (arm64・x64)
+npm run build:linux  # Linux: AppImage / deb (x64)
 ```
-`dist/` フォルダ内にインストーラー版（`AetherMD Setup 1.0.0.exe`）およびポータブル版（`AetherMD 1.0.0.exe`）が生成されます。GitHub Actions（`.github/workflows/build-windows.yml`）による自動ビルドにも対応しています。
+生成物は `dist/` フォルダに出力されます。各 OS 向けのビルドは対応 OS 上で実行するか、GitHub Actions（`.github/workflows/build-cross-platform.yml`）の自動ビルドを利用できます。
+
+- **GitHub Actions でビルドする**: Actions タブから **Build Cross-Platform (Windows / macOS / Linux)** を手動実行（`workflow_dispatch`）するか、`v*` タグを push すると、Windows / macOS / Linux の各ビルドが生成されます。
+- **macOS の初回起動時の注意**: 未署名ビルドのため Gatekeeper の警告が出た場合は、アプリケーションフォルダへ配置後にターミナルで `xattr -cr /Applications/AetherMD.app` を実行してから開いてください。
+- **Linux の起動方法**: AppImage 版は `chmod +x AetherMD-*.AppImage` 後に実行、deb 版は `sudo apt install ./AetherMD-*.deb` でインストールできます。

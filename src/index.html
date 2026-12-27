@@ -2884,6 +2884,13 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
           toast(`ローカルフォルダから ${loaded.length} 件の .md を読み込みました`);
         });
 
+        const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+        if (isMac) {
+          document.getElementById('zenBtn').title = 'Zen集中モード (⌘\\)';
+          document.getElementById('searchBtn').title = '横断検索・置換 (⌘⇧F)';
+          document.getElementById('omniBtn').title = 'Omni-Bar (⌘K)';
+        }
+
         window.addEventListener('keydown', (e) => {
           if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); openVaultSearch(); }
           if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openOmni(); }
