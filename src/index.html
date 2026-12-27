@@ -1330,7 +1330,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
       }
 
       function escapeHtml(str) {
-        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       }
 
       function loadState() {
@@ -1881,7 +1881,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
                   <span>🔗 双方向埋め込み: <strong>${escapeHtml(targetTitle)}</strong></span>
                   <div style="display:flex; gap:5px;">
                     <button class="ghost-switch-btn" onclick="window.__toggleTransEdit('${tid}')">✎ 直接編集</button>
-                    <button class="ghost-switch-btn" onclick="window.__openNoteByTitle('${escapeHtml(targetTitle)}')">開く</button>
+                    <button class="ghost-switch-btn" data-note-title="${escapeHtml(targetTitle)}" onclick="window.__openNoteByTitle(this.dataset.noteTitle)">開く</button>
                   </div>
                 </div>
                 <div id="${tid}_view">${renderMarkdown(excerpt, { zoom: 3, allowEmbed: false })}</div>
@@ -2480,7 +2480,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
           html += `<div class="margin-card">
             <div class="margin-card-title"><span>📚 関連する知識</span></div>
             ${related.length ? related.map(r => `<div style="margin-bottom:6px;">
-              <a class="wikilink" onclick="window.__openNoteByTitle('${escapeHtml(r.f.title)}')">${escapeHtml(r.f.title)}</a>
+              <a class="wikilink" data-note-title="${escapeHtml(r.f.title)}" onclick="window.__openNoteByTitle(this.dataset.noteTitle)">${escapeHtml(r.f.title)}</a>
             </div>`).join('') : '<span style="color:var(--text-muted);">関連ノートは見つかりませんでした</span>'}
           </div>`;
 
@@ -2547,7 +2547,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
           let lHtml = `<div class="margin-card">
             <div class="margin-card-title"><span>⬅ 被リンク (Backlinks: ${backlinks.length})</span></div>
             ${backlinks.length ? backlinks.map(b => `<div style="margin-bottom:10px;">
-              <a class="wikilink" onclick="window.__openNoteByTitle('${escapeHtml(b.f.title)}')">📄 ${escapeHtml(b.f.title)}</a>
+              <a class="wikilink" data-note-title="${escapeHtml(b.f.title)}" onclick="window.__openNoteByTitle(this.dataset.noteTitle)">📄 ${escapeHtml(b.f.title)}</a>
               ${b.snippets.map(sn => `<div class="backlink-ctx">${escapeHtml(sn.trim().slice(0, 110))}</div>`).join('')}
             </div>`).join('') : '<div style="color:var(--text-muted);">このノートへのリンクはまだありません</div>'}
           </div>`;
@@ -2557,7 +2557,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
             ${outgoing.length ? outgoing.map(t => {
               const exists = vault.some(v => v.title === t);
               return `<div style="margin-bottom:5px; display:flex; justify-content:space-between; align-items:center;">
-                <a class="wikilink" style="${exists ? '' : 'color:var(--warning);'}" onclick="window.__openNoteByTitle('${escapeHtml(t)}')">${exists ? '📄' : '➕'} ${escapeHtml(t)}</a>
+                <a class="wikilink" style="${exists ? '' : 'color:var(--warning);'}" data-note-title="${escapeHtml(t)}" onclick="window.__openNoteByTitle(this.dataset.noteTitle)">${exists ? '📄' : '➕'} ${escapeHtml(t)}</a>
                 ${exists ? '' : '<span style="font-size:10px; color:var(--warning);">未作成</span>'}
               </div>`;
             }).join('') : '<div style="color:var(--text-muted);">発リンクはありません</div>'}
@@ -3401,7 +3401,7 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
         const body = rows.length
           ? `<table><thead><tr><th>ノート</th><th>ステータス</th><th>未完了</th><th>文字数</th></tr></thead><tbody>${
               rows.map(r => `<tr>
-                <td><a class="wikilink" onclick="window.__openNoteByTitle('${escapeHtml(r.file.title)}')">${escapeHtml(r.file.title)}</a></td>
+                <td><a class="wikilink" data-note-title="${escapeHtml(r.file.title)}" onclick="window.__openNoteByTitle(this.dataset.noteTitle)">${escapeHtml(r.file.title)}</a></td>
                 <td>${r.status ? `<span class="status-chip" data-st="${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>` : '—'}</td>
                 <td>${r.todoOpen ? r.todoOpen + '件' : '0'}</td>
                 <td>${r.chars}</td>
@@ -4054,7 +4054,9 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
             edges: (canvasCustomEdges[file.id] || []).map((e, i) => ({ id: `edge_${i}`, fromNode: `sec_${e.from}`, toNode: `sec_${e.to}` }))
           };
           const blob = new Blob([JSON.stringify(jsonCanvas, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${file.title}.canvas`; a.click();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `${file.title}.canvas`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
           toast('JSON Canvas (.canvas) を書き出しました');
         };
 
@@ -4198,14 +4200,18 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
 
         document.getElementById('dlMdBtn').onclick = () => {
           const file = getActiveFile(), blob = new Blob([file.content], { type: 'text/markdown;charset=utf-8' });
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${file.title}.md`; a.click();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `${file.title}.md`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
           toast('.md ファイルを書き出しました');
         };
         document.getElementById('dlHtmlBtn').onclick = () => {
           const file = getActiveFile(), bodyHtml = renderMarkdown(file.content, { zoom: 3 });
           const full = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>${escapeHtml(file.title)}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" /><style>body{max-width:740px;margin:40px auto;padding:0 20px;font-family:sans-serif;line-height:1.7;color:#1f1e1b;}table{border-collapse:collapse;width:100%;}th,td{border:1px solid #ddd;padding:8px;}</style></head><body>${bodyHtml}</body></html>`;
           const blob = new Blob([full], { type: 'text/html;charset=utf-8' });
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${file.title}.html`; a.click();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = `${file.title}.html`; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
           toast('HTML記事を書き出しました');
         };
         document.getElementById('openSlidesBtn').onclick = () => { document.getElementById('exportModal').classList.remove('open'); openSlides(); };
@@ -4220,10 +4226,12 @@ return "集計結果: " + total + " ポイント (平均 " + (total / items.leng
             srsState
           };
           const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
+          a.href = url;
           a.download = `AetherMD-backup-${new Date().toISOString().slice(0, 10)}.json`;
           a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
           toast('全データの JSON バックアップを保存しました');
         };
         document.getElementById('restoreJsonBtn').onclick = () => document.getElementById('backupImportInput').click();
