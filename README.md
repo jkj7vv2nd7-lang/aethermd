@@ -2,6 +2,13 @@
 
 **「10年後も失われない純粋な `.md` ファイル」のまま、読む・書く・考える・学ぶ体験を極限まで引き上げた次世代Markdownアプリです。**
 
+> ## ▶ いますぐ使う
+>
+> - **Web版（インストール不要）**: [https://jkj7vv2nd7-lang.github.io/aethermd/src/](https://jkj7vv2nd7-lang.github.io/aethermd/src/)
+> - **デスクトップ版 v1.2.0（Windows / macOS / Linux）**: [GitHub Release からダウンロード](https://github.com/jkj7vv2nd7-lang/aethermd/releases/tag/v1.2.0)
+>
+> ブラウザで開くだけで、Write / Outline / Board / Canvas / Graph / Base の6モードが使えます。使い方は [操作マニュアル（manual.md）](manual.md) をご覧ください。
+
 ## 主な革新機能
 
 - **6次元マルチモーダルUI**: 同じ1つの `.md` ファイルをワンクリックで **Write（執筆）/ Outline（構造）/ Board（カンバン）/ Canvas（空間思考）/ Graph（ナレッジグラフ）/ Base（動的DB・タスク・カレンダー）** へ即時変形。
@@ -24,7 +31,10 @@
 ## クイックスタート
 
 ### ブラウザで使う
-`src/index.html` を Chrome / Edge / Safari などで直接開くだけで、インストール不要で全機能が動作します。
+公開アプリ [https://jkj7vv2nd7-lang.github.io/aethermd/src/](https://jkj7vv2nd7-lang.github.io/aethermd/src/) を開くだけで、インストール不要で全機能が動作します。手元の `src/index.html` を Chrome / Edge / Safari などで直接開いても使えます。
+
+### デスクトップ版をダウンロードする
+Windows / macOS / Linux 版は [Release v1.2.0](https://github.com/jkj7vv2nd7-lang/aethermd/releases/tag/v1.2.0) からダウンロードできます（自分でビルドする場合は次項を参照）。
 
 ### Windows / macOS / Linux デスクトップ版をビルドする
 ```bash
