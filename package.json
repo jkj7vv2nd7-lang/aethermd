@@ -1,6 +1,6 @@
 {
   "name": "aethermd",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "AetherMD - Next-Generation Multimodal Markdown Workspace",
   "homepage": "https://github.com/jkj7vv2nd7-lang/aethermd",
   "author": "jkj7vv2nd7-lang <jkj7vv2nd7-lang@users.noreply.github.com>",
@@ -67,6 +67,13 @@
             "x64"
           ]
         }
+      ]
+    },
+    "deb": {
+      "recommends": [
+        "libappindicator3-1",
+        "speech-dispatcher",
+        "espeak-ng"
       ]
     }
   },

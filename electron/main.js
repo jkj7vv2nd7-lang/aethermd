@@ -1,6 +1,10 @@
 const { app, BrowserWindow, shell } = require('electron');
 const path = require('path');
 
+/* LinuxのChromium系は、このスイッチが無いと speech-dispatcher を使わず、
+   speechSynthesis の声が空になって読み上げが無音になる。 */
+if (process.platform === 'linux') app.commandLine.appendSwitch('enable-speech-dispatcher');
+
 function isSafeExternalUrl(rawUrl) {
   try {
     const parsed = new URL(rawUrl);

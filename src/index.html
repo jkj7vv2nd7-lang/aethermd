@@ -1308,7 +1308,8 @@ limit: 5
       let mountedFolderName = '';
       let slideIndex = 0;
       let currentSlides = [];
-      let isSpeaking = false;
+      let isSpeaking = false; /* 実開始後に true（表示用） */
+      let speechPending = false, speechToken = 0, speechUtterance = null;
       let editingCanvasSecIdx = null;
       let srsState = {};
       let baseSubTab = 'table';
@@ -2607,7 +2608,7 @@ limit: 5
             <div class="margin-card-title"><span>🎧 Podcastリーダー</span></div>
             <p style="color:var(--text-secondary); margin-top:0;">コード・数式記号を飛ばし、本文だけを音声で朗読します。</p>
             <div style="display:flex; gap:8px; margin-bottom:10px;">
-              <button id="playAudioBtn" class="primary-sm-btn">${isSpeaking ? '⏹ 停止' : '▶ 朗読開始'}</button>
+              <button id="playAudioBtn" class="primary-sm-btn" ${isSpeaking || speechPending ? 'style="background:#b3261e;color:#fff;"' : ''}>${isSpeaking ? '⏹ 停止' : (speechPending ? '⏹ 準備中…（押すと停止）' : '▶ 朗読開始')}</button>
             </div>
             <button id="voiceMemoBtn" class="secondary-sm-btn" style="width:100%;">🎙 末尾に音声メモ枠を挿入</button>
           </div>`;
@@ -2622,15 +2623,59 @@ limit: 5
 
       function togglePodcastReader() {
         if (!('speechSynthesis' in window)) return toast('お使いのブラウザは音声合成に対応していません');
-        if (isSpeaking) { window.speechSynthesis.cancel(); isSpeaking = false; renderRightSidebar(); return; }
+        const synth = window.speechSynthesis;
+        if (isSpeaking || speechPending) {
+          speechToken++; speechUtterance = null;
+          try { synth.cancel(); } catch (e) {}
+          isSpeaking = false; speechPending = false; renderRightSidebar(); return;
+        }
         const file = getActiveFile();
-        const cleanText = file.content.replace(/```[\s\S]*?```/g, '').replace(/\$\$[\s\S]*?\$\$/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/[#*`>\[\]|]/g, ' ').replace(/\s+/g, ' ');
-        const utt = new SpeechSynthesisUtterance(cleanText);
-        utt.lang = 'ja-JP'; utt.rate = 1.08;
-        utt.onend = () => { isSpeaking = false; renderRightSidebar(); };
-        isSpeaking = true;
-        window.speechSynthesis.speak(utt);
-        renderRightSidebar();
+        const cleanText = file.content.replace(/```[\s\S]*?```/g, '').replace(/\$\$[\s\S]*?\$\$/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/[#*`>\[\]|]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (!cleanText) return toast('読み上げる本文がありません');
+        /* 長文を1つの発話にすると途中で止まる環境があるため文単位に分ける */
+        const chunks = [];
+        let cur = '';
+        for (const part of cleanText.split(/(?<=[。．.!?！？])/)) {
+          if ((cur + part).length > 180 && cur) { chunks.push(cur); cur = ''; }
+          cur += part;
+          while (cur.length > 180) { chunks.push(cur.slice(0, 180)); cur = cur.slice(180); }
+        }
+        if (cur.trim()) chunks.push(cur);
+        const my = ++speechToken;
+        speechPending = true; renderRightSidebar();
+        let i = 0;
+        const finish = () => { if (my !== speechToken) return; speechUtterance = null; isSpeaking = false; speechPending = false; renderRightSidebar(); };
+        const next = () => {
+          if (my !== speechToken) return;
+          if (i >= chunks.length) { finish(); return; }
+          const utt = new SpeechSynthesisUtterance(chunks[i++]);
+          speechUtterance = utt; /* GCで発話が消えないよう参照を保持 */
+          utt.lang = 'ja-JP'; utt.rate = 1.0; utt.pitch = 1; utt.volume = 1;
+          /* 対応言語の声を明示選択（iPhone/iPadでは無音防止のため付けない） */
+          const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          if (!isIOS) {
+            try {
+              const vs = synth.getVoices ? synth.getVoices() : [];
+              const v = vs.find(x => x.lang && x.lang.toLowerCase() === 'ja-jp') || vs.find(x => x.lang && x.lang.toLowerCase().startsWith('ja'));
+              if (v) utt.voice = v;
+            } catch (e) {}
+          }
+          utt.onstart = () => { if (my !== speechToken) return; speechPending = false; isSpeaking = true; renderRightSidebar(); };
+          utt.onend = next;
+          utt.onerror = (e) => {
+            if (my !== speechToken) return;
+            if (e && (e.error === 'canceled' || e.error === 'interrupted')) { finish(); return; }
+            finish();
+            toast('読み上げができませんでした（端末に日本語の声がない可能性があります）');
+          };
+          try { if (synth.paused) synth.resume(); } catch (e) {}
+          synth.speak(utt);
+        };
+        /* idle時はcancelしない。割り込み時のみcancelして250ms待つ */
+        if (synth.speaking || synth.pending) {
+          try { synth.cancel(); } catch (e) {}
+          setTimeout(next, 250);
+        } else next();
       }
 
       function parseSections(md) {
@@ -4241,7 +4286,7 @@ limit: 5
         document.getElementById('backupJsonBtn').onclick = () => {
           const payload = {
             app: 'AetherMD',
-            version: '1.2.0',
+            version: '1.2.1',
             exportedAt: new Date().toISOString(),
             vault: vault.map(f => ({ id: f.id, title: f.title, updatedAt: f.updatedAt, content: f.content })),
             settings: { theme, virtualSpacing, activeId, canvasPositions, canvasCustomEdges },
